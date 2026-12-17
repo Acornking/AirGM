@@ -6,94 +6,387 @@
 <title>SKY CHAOS 3D - オンライン飛行機サバイバル</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap');
-  * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
-  body, html { width: 100%; height: 100%; overflow: hidden; font-family: 'Zen Maru Gothic', 'Fredoka', sans-serif; background: #0d1b2a; color: #fff; }
-  #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Zen Maru Gothic', 'Fredoka', sans-serif;
+    background: #08121e;
+    color: #f8fafc;
+  }
+
+  #game-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* オーバーレイ画面共通 */
   .overlay {
-    position: fixed; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    background: radial-gradient(circle at center, rgba(13,27,42,0.72), rgba(5,10,20,0.92));
-    backdrop-filter: blur(8px); z-index: 50;
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: radial-gradient(circle at 50% 35%, rgba(16, 38, 66, 0.78), rgba(4, 10, 20, 0.94));
+    backdrop-filter: blur(10px);
+    z-index: 60;
   }
-  .hidden { display: none !important; }
+
+  .hidden {
+    display: none !important;
+  }
+
   .card {
-    background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.22);
-    border-radius: 24px; padding: 28px 34px; width: min(520px, 92vw);
-    box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: center;
+    width: min(560px, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    border-radius: 26px;
+    padding: 28px 32px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    text-align: center;
   }
-  h1 { font-size: 2.2rem; font-weight: 900; letter-spacing: 0.04em; margin-bottom: 6px; text-shadow: 0 4px 16px rgba(0,180,255,0.6); }
-  .sub { font-size: 0.9rem; opacity: 0.85; margin-bottom: 20px; }
+
+  .title-badge {
+    display: inline-block;
+    background: rgba(76, 201, 240, 0.22);
+    border: 1px solid rgba(76, 201, 240, 0.55);
+    color: #90e0ef;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 4vw, 2.45rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 8px;
+    text-shadow: 0 4px 18px rgba(72, 149, 239, 0.65);
+  }
+
+  .sub {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
   button {
-    cursor: pointer; border: none; border-radius: 14px; padding: 12px 22px;
-    font-size: 1rem; font-weight: 700; font-family: inherit;
-    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
-    color: #0b132b; background: linear-gradient(135deg, #4cc9f0, #4895ef);
-    box-shadow: 0 6px 18px rgba(72,149,239,0.45);
+    cursor: pointer;
+    border: none;
+    border-radius: 15px;
+    padding: 12px 22px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: #061326;
+    background: linear-gradient(135deg, #4cc9f0, #4895ef);
+    box-shadow: 0 6px 20px rgba(72, 149, 239, 0.45);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
   }
-  button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(72,149,239,0.65); }
-  button:active:not(:disabled) { transform: translateY(1px); }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
-  button.secondary { background: rgba(255,255,255,0.18); color: #fff; box-shadow: none; }
-  button.danger { background: linear-gradient(135deg, #ff595e, #e63946); color: #fff; }
-  button.ready-btn { background: linear-gradient(135deg, #80ed99, #38b000); color: #052e16; }
+
+  button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(72, 149, 239, 0.65);
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  button.secondary {
+    background: rgba(255, 255, 255, 0.16);
+    color: #f8fafc;
+    box-shadow: none;
+  }
+
+  button.danger {
+    background: linear-gradient(135deg, #ff595e, #e63946);
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(230, 57, 70, 0.4);
+  }
+
+  button.ready-btn {
+    background: linear-gradient(135deg, #80ed99, #38b000);
+    color: #052e16;
+    box-shadow: 0 6px 18px rgba(56, 176, 0, 0.4);
+  }
 
   input[type="text"], select {
-    width: 100%; padding: 12px 16px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.25);
-    background: rgba(0,0,0,0.35); color: #fff; font-size: 1rem; font-family: inherit; margin: 8px 0 14px;
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    background: rgba(3, 10, 20, 0.55);
+    color: #ffffff;
+    font-size: 1rem;
+    font-family: inherit;
+    margin: 8px 0 14px;
     outline: none;
   }
-  input[type="text"]:focus, select:focus { border-color: #4cc9f0; }
-  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
-  .room-list { max-height: 160px; overflow-y: auto; text-align: left; margin: 12px 0; }
-  .room-item {
-    display: flex; justify-content: space-between; align-items: center;
-    background: rgba(255,255,255,0.08); border-radius: 12px; padding: 8px 12px; margin-bottom: 6px;
-  }
-  .player-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0; }
-  .chip {
-    padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.15);
-    font-size: 0.88rem; display: flex; align-items: center; gap: 6px;
-  }
-  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-  .error-msg { color: #ff8fa3; font-size: 0.88rem; min-height: 1.2em; margin-top: 6px; }
 
-  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+  input[type="text"]:focus, select:focus {
+    border-color: #4cc9f0;
+  }
+
+  .row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .room-list {
+    max-height: 170px;
+    overflow-y: auto;
+    text-align: left;
+    margin: 10px 0 14px;
+    padding-right: 4px;
+  }
+
+  .room-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
+  .player-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 14px 0 18px;
+  }
+
+  .chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+
+  .error-msg {
+    color: #ff8fa3;
+    font-size: 0.86rem;
+    min-height: 1.3em;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  .info-msg {
+    color: #90e0ef;
+    font-size: 0.88rem;
+    min-height: 1.3em;
+    margin-top: 6px;
+  }
+
+  /* ゲーム中HUD */
+  #hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+  }
+
   .hud-top {
-    position: absolute; top: 14px; left: 16px; right: 16px;
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
   }
+
   .pill {
-    background: rgba(10,18,30,0.68); border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 16px; padding: 8px 14px; backdrop-filter: blur(6px); font-size: 0.88rem;
+    background: rgba(7, 15, 27, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    padding: 8px 14px;
+    backdrop-filter: blur(8px);
+    font-size: 0.84rem;
+    line-height: 1.45;
   }
+
+  .warn-text {
+    color: #ff6b6b;
+    font-weight: 900;
+  }
+
+  .ok-text {
+    color: #80ed99;
+    font-weight: 700;
+  }
+
   #event-banner {
-    position: absolute; top: 74px; left: 50%; transform: translateX(-50%);
-    background: rgba(230,57,70,0.92); border: 2px solid #fff; border-radius: 16px;
-    padding: 8px 20px; font-weight: 900; font-size: 0.98rem;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    position: absolute;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 90vw;
+    background: linear-gradient(135deg, rgba(230, 57, 70, 0.94), rgba(180, 30, 45, 0.94));
+    border: 2px solid #ffffff;
+    border-radius: 16px;
+    padding: 9px 20px;
+    font-weight: 900;
+    font-size: 0.95rem;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
   }
+
+  #pull-status {
+    position: absolute;
+    top: 124px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 190, 11, 0.9);
+    color: #111827;
+    border-radius: 999px;
+    padding: 5px 16px;
+    font-size: 0.82rem;
+    font-weight: 900;
+  }
+
   #crosshair {
-    position: absolute; top: 50%; left: 50%; width: 12px; height: 12px;
-    transform: translate(-50%, -50%); border: 2px solid rgba(255,255,255,0.9);
-    border-radius: 50%; box-shadow: 0 0 6px rgba(0,0,0,0.8);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    transform: translate(-50%, -50%);
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.85);
   }
+
+  #prompt-hint {
+    position: absolute;
+    top: 56%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(5, 12, 22, 0.82);
+    border: 1px solid rgba(76, 201, 240, 0.6);
+    color: #caf0f8;
+    border-radius: 12px;
+    padding: 6px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
   #inventory-bar {
-    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 8px;
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
   }
+
   .slot {
-    width: 66px; height: 66px; border-radius: 14px; background: rgba(10,18,30,0.72);
-    border: 2px solid rgba(255,255,255,0.25); display: flex; flex-direction: column;
-    align-items: center; justify-content: center; font-size: 0.72rem; text-align: center;
-    padding: 4px; position: relative; transition: transform 0.12s, border-color 0.12s;
+    width: 68px;
+    height: 68px;
+    border-radius: 15px;
+    background: rgba(7, 15, 27, 0.76);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    text-align: center;
+    padding: 4px;
+    position: relative;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
   }
-  .slot.active { border-color: #4cc9f0; transform: translateY(-6px) scale(1.06); background: rgba(76,201,240,0.25); }
-  .slot .key { position: absolute; top: 3px; left: 6px; font-size: 0.68rem; opacity: 0.7; }
-  .slot .icon { font-size: 1.45rem; }
+
+  .slot.active {
+    border-color: #4cc9f0;
+    transform: translateY(-7px) scale(1.06);
+    background: rgba(76, 201, 240, 0.25);
+  }
+
+  .slot .key {
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    font-size: 0.68rem;
+    opacity: 0.72;
+  }
+
+  .slot .icon {
+    font-size: 1.45rem;
+    line-height: 1.15;
+  }
+
   .controls-help {
-    position: absolute; bottom: 18px; left: 16px;
-    background: rgba(10,18,30,0.62); border-radius: 12px; padding: 8px 12px; font-size: 0.76rem; line-height: 1.5;
+    position: absolute;
+    bottom: 16px;
+    left: 14px;
+    background: rgba(7, 15, 27, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    padding: 9px 12px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    max-width: 270px;
+  }
+
+  #btn-sound-toggle {
+    position: fixed;
+    bottom: 16px;
+    right: 14px;
+    z-index: 70;
+    pointer-events: auto;
+    padding: 9px 14px;
+    font-size: 0.82rem;
+    border-radius: 12px;
   }
 </style>
 </head>
@@ -101,12 +394,20 @@
 
 <canvas id="game-canvas"></canvas>
 
+<button id="btn-sound-toggle" class="secondary" type="button">🔊 SE: ON</button>
+
 <!-- 1. ログイン画面 -->
 <div id="screen-login" class="overlay">
   <div class="card">
+    <div class="title-badge">3D MULTIPLAYER AIRPLANE CHAOS</div>
     <h1>✈️ SKY CHAOS 3D</h1>
-    <p class="sub">GitHub Pages × Firebase Realtime DB オンライン飛行機サバイバル</p>
-    <button id="btn-google-login">Googleアカウントでログイン</button>
+    <p class="sub">
+      操縦・機内サービス・荷物運搬・嵐と凍結の修理・危険乗客の気絶！<br>
+      Googleアカウントでログインしてフライトに参加しよう。
+    </p>
+    <div class="row">
+      <button id="btn-google-login" type="button">Googleアカウントでログイン</button>
+    </div>
     <div id="login-error" class="error-msg"></div>
   </div>
 </div>
@@ -114,10 +415,13 @@
 <!-- 2. 表示名登録画面 -->
 <div id="screen-profile" class="overlay hidden">
   <div class="card">
+    <div class="title-badge">FIRST TIME SETUP</div>
     <h1>表示名を決めよう</h1>
-    <p class="sub">他のプレイヤーが使っている名前は使えません（2〜12文字）</p>
-    <input type="text" id="input-display-name" maxlength="12" placeholder="例: キャプテン太郎" />
-    <button id="btn-save-name">決定してロビーへ</button>
+    <p class="sub">すでに使われている表示名は使えません（2〜12文字）</p>
+    <input type="text" id="input-display-name" maxlength="12" placeholder="例: キャプテン空飛ぶ" autocomplete="off" />
+    <div class="row">
+      <button id="btn-save-name" type="button">決定してロビーへ</button>
+    </div>
     <div id="name-error" class="error-msg"></div>
   </div>
 </div>
@@ -125,24 +429,28 @@
 <!-- 3. ロビー画面 -->
 <div id="screen-lobby" class="overlay hidden">
   <div class="card">
+    <div class="title-badge">AIRPORT LOBBY</div>
     <h1>フライトロビー</h1>
-    <p class="sub">ようこそ、<strong id="lobby-user-name"></strong> さん</p>
-    <div style="text-align:left; font-size:0.86rem;">人数を選んで部屋を作る（1〜5人）</div>
+    <p class="sub">パイロット: <strong id="lobby-user-name"></strong></p>
+
+    <div style="text-align:left; font-size:0.86rem; color:#e2e8f0;">人数を選んで部屋を作る（1〜5人）</div>
     <div class="row">
-      <select id="select-max-players" style="width:120px; margin:0;">
-        <option value="1">1人</option>
+      <select id="select-max-players" style="width:130px; margin:0;">
+        <option value="1">1人（ソロ）</option>
         <option value="2">2人</option>
         <option value="3">3人</option>
         <option value="4">4人</option>
         <option value="5" selected>5人</option>
       </select>
-      <button id="btn-create-room">部屋を作成</button>
+      <button id="btn-create-room" type="button">部屋を作成</button>
     </div>
-    <div style="text-align:left; font-size:0.86rem; margin-top:16px;">参加できる部屋</div>
+
+    <div style="text-align:left; font-size:0.86rem; color:#e2e8f0; margin-top:18px;">参加待ちの部屋</div>
     <div id="room-list" class="room-list"></div>
+
     <div class="row">
-      <button id="btn-refresh-rooms" class="secondary">更新</button>
-      <button id="btn-logout" class="secondary">ログアウト</button>
+      <button id="btn-refresh-rooms" class="secondary" type="button">部屋一覧を更新</button>
+      <button id="btn-logout" class="secondary" type="button">ログアウト</button>
     </div>
     <div id="lobby-error" class="error-msg"></div>
   </div>
@@ -151,46 +459,61 @@
 <!-- 4. 待機室画面 -->
 <div id="screen-waiting" class="overlay hidden">
   <div class="card">
+    <div class="title-badge">PRE-FLIGHT WAITING ROOM</div>
     <h1 id="waiting-room-title">待機室</h1>
-    <p class="sub">定員 <span id="waiting-count">0/5</span> — 全員揃って全員「プレイ」を押すと出発！</p>
+    <p class="sub">
+      定員 <strong id="waiting-count">0/5</strong><br>
+      全員が揃い、かつ<strong>全員が「プレイ」を押す</strong>と飛行機が出発します！
+    </p>
     <div id="waiting-players" class="player-chips"></div>
     <div class="row">
-      <button id="btn-ready" class="ready-btn" disabled>プレイ（準備完了）</button>
-      <button id="btn-leave-room" class="danger">退出</button>
+      <button id="btn-ready" class="ready-btn" type="button" disabled>プレイ（準備完了）</button>
+      <button id="btn-leave-room" class="danger" type="button">部屋から退出</button>
     </div>
-    <div id="waiting-status" class="error-msg" style="color:#a8dadc;"></div>
+    <div id="waiting-status" class="info-msg"></div>
   </div>
 </div>
 
 <!-- 5. ゲームオーバー画面 -->
 <div id="screen-gameover" class="overlay hidden">
   <div class="card">
+    <div class="title-badge">ALL CREW LOST</div>
     <h1>💥 全員墜落...</h1>
-    <p class="sub">到達空港数: <strong id="gameover-airports">0</strong></p>
-    <button id="btn-back-lobby">ロビーに戻る</button>
+    <p class="sub">
+      到達した空港数: <strong id="gameover-airports">1</strong><br>
+      次のフライトでリベンジしよう！
+    </p>
+    <div class="row">
+      <button id="btn-back-lobby" type="button">ロビーに戻る</button>
+    </div>
   </div>
 </div>
 
-<!-- HUD -->
+<!-- ゲーム中HUD -->
 <div id="hud" class="hidden">
   <div class="hud-top">
     <div class="pill">
-      <div>📍 <strong id="hud-biome">上空（海）</strong> | 空港 <strong id="hud-airport">1</strong></div>
-      <div>距離: <strong id="hud-distance">0</strong> / <strong id="hud-target">500</strong>m | 傾き: <strong id="hud-tilt">0°</strong></div>
+      <div>📍 <strong id="hud-biome">上空（海）</strong> | 空港 <strong id="hud-airport">1</strong> (<strong id="hud-phase">飛行中</strong>)</div>
+      <div>距離: <strong id="hud-distance">0</strong> / <strong id="hud-target">450</strong>m | 傾き: <strong id="hud-tilt">0°</strong></div>
     </div>
     <div class="pill" style="text-align:right;">
-      <div>🛠 機体穴: <strong id="hud-holes">0</strong> | ❄ 翼氷: <strong id="hud-ice">0</strong> | 🚪 ドア: <strong id="hud-door">閉</strong></div>
-      <div>🧑‍✈️ 状態: <strong id="hud-role">乗務員</strong> | 生存: <strong id="hud-alive">1/1</strong></div>
+      <div>🛠 穴: <strong id="hud-holes">0</strong> | ❄ 翼氷: <strong id="hud-ice">0</strong> | 🚪 ドア: <strong id="hud-door">閉</strong></div>
+      <div>🧑‍✈️ 役割: <strong id="hud-role">乗務員</strong> | 生存: <strong id="hud-alive">1/1</strong> | ⚠ 危険客: <strong id="hud-danger">0</strong></div>
     </div>
   </div>
+
   <div id="event-banner" class="hidden"></div>
+  <div id="pull-status" class="hidden"></div>
   <div id="crosshair"></div>
+  <div id="prompt-hint" class="hidden"></div>
+
   <div class="controls-help">
-    <strong>WASD</strong> 移動 / 操縦（席で）<br>
-    <strong>Space</strong> ジャンプ / <strong>E</strong> 掴む・離す・シートベルト・ドア<br>
-    <strong>左クリック / Q</strong> 投げる・ハンマー使用<br>
-    <strong>1〜5</strong> 手持ちスロット選択
+    <strong>WASD / 矢印</strong> 移動・操縦（操縦席で傾き操作）<br>
+    <strong>Space</strong> ジャンプ / <strong>E</strong> 掴む・引く・離す・操作<br>
+    <strong>左クリック / Q</strong> 投げる・ハンマーで叩く<br>
+    <strong>1〜5</strong> 手持ちスロット（最大5個）
   </div>
+
   <div id="inventory-bar"></div>
 </div>
 
@@ -216,7 +539,7 @@ import {
 import { getAnalytics } from 'firebase/analytics';
 
 /* =====================================================================
-   1. Firebase 初期化（ご自身のプロジェクト設定）
+   1. FIREBASE CONFIGURATION & SOUND SYNTHESIZER
 ===================================================================== */
 const firebaseConfig = {
   apiKey: "AIzaSyBp6Rb_Y7HNCGKg8JTNj6LQuOSeZSCOWJ0",
@@ -232,13 +555,103 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
-const provider = new GoogleAuthProvider();
+const googleProvider = new GoogleAuthProvider();
 try { getAnalytics(app); } catch (_) {}
 
-/* =====================================================================
-   2. UI 要素 & 状態
-===================================================================== */
+// 効果音（Web Audio API による合成SE）
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
+  ensure() {
+    if (this.muted) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+  tone(freq, endFreq, dur, type = 'sine', vol = 0.14) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+  jump() { this.tone(210, 440, 0.14, 'sine', 0.12); }
+  grab() { this.tone(320, 520, 0.09, 'triangle', 0.12); }
+  throwItem() { this.tone(540, 170, 0.16, 'triangle', 0.14); }
+  hammer() {
+    this.tone(180, 75, 0.12, 'square', 0.18);
+    setTimeout(() => this.tone(620, 340, 0.08, 'triangle', 0.1), 35);
+  }
+  thunder() {
+    this.tone(130, 38, 0.45, 'sawtooth', 0.22);
+  }
+  knockout() {
+    this.tone(480, 110, 0.32, 'sawtooth', 0.16);
+  }
+  chime() {
+    this.tone(523.25, null, 0.15, 'triangle', 0.14);
+    setTimeout(() => this.tone(659.25, null, 0.15, 'triangle', 0.14), 140);
+    setTimeout(() => this.tone(783.99, null, 0.28, 'triangle', 0.15), 280);
+  }
+}
+const sfx = new SoundFX();
+
 const $ = (id) => document.getElementById(id);
+$('btn-sound-toggle').onclick = () => {
+  sfx.muted = !sfx.muted;
+  $('btn-sound-toggle').textContent = sfx.muted ? '🔇 SE: OFF' : '🔊 SE: ON';
+};
+
+/* =====================================================================
+   2. CONSTANTS, BIOMES & ITEM DEFINITIONS
+===================================================================== */
+const PLAYER_COLORS = [0xe63946, 0x38b000, 0x3a86ff, 0xffbe0b, 0x9b5de5];
+const PLAYER_COLOR_NAMES = ['レッド', 'グリーン', 'ブルー', 'イエロー', 'パープル'];
+
+const PASSENGER_SKINS = [0xf2c6a0, 0xe0ac82, 0xc68652, 0x8d5524, 0xf7d7c4];
+const PASSENGER_HAIR = [0x3d2b1f, 0x1a1a1a, 0x8b4513, 0xd4a373, 0x2b2d42];
+const PASSENGER_CLOTHES = [0xf8f9fa, 0x1d3557, 0x212529, 0x2a9d8f, 0xe76f51, 0x457b9d, 0x6d597a];
+
+// 小物はスロット（最大5個）に所持可能、キャリーケース＆乗客は「掴んで引っ張る」大物
+const ITEM_DEFS = {
+  hammer:     { name: 'ハンマー',     icon: '🔨', heavy: false, color: 0xadb5bd, scale: [0.16, 0.55, 0.24] },
+  beer:       { name: 'ビール',       icon: '🍺', heavy: false, color: 0xf4a261, scale: [0.24, 0.36, 0.24] },
+  meat:       { name: '肉',           icon: '🍖', heavy: false, color: 0xc1121f, scale: [0.36, 0.26, 0.28] },
+  coffee:     { name: 'コーヒー',     icon: '☕', heavy: false, color: 0x6f4e37, scale: [0.26, 0.34, 0.26] },
+  suitcase:   { name: 'キャリー',     icon: '🧳', heavy: true,  color: 0x2a9d8f, scale: [0.85, 0.65, 0.52] },
+  sunscreen:  { name: '日焼け止め',   icon: '🧴', heavy: false, color: 0xf1faee, scale: [0.2,  0.36, 0.16] },
+  sunglasses: { name: 'サングラス',   icon: '🕶', heavy: false, color: 0x212529, scale: [0.36, 0.14, 0.16] },
+  chocolate:  { name: 'チョコ',       icon: '🍫', heavy: false, color: 0x4a2c2a, scale: [0.32, 0.12, 0.22] },
+  banana:     { name: 'バナナの皮',   icon: '🍌', heavy: false, color: 0xffd166, scale: [0.26, 0.16, 0.26] },
+  hat:        { name: '帽子',         icon: '🧢', heavy: false, color: 0x4361ee, scale: [0.34, 0.2,  0.34] }
+};
+
+const BIOMES = [
+  { name: '上空（海）',     sky: 0x5ec2ff, fog: 0x9ad9ff, ground: 0x0077b6, pillar: 0x023e8a },
+  { name: '砂漠・渓谷',     sky: 0xf4d3a1, fog: 0xe9c496, ground: 0xc97b42, pillar: 0xa0522d },
+  { name: '南極・氷原',     sky: 0xcbe8f6, fog: 0xe0f2ff, ground: 0xe6f4fa, pillar: 0x90e0ef },
+  { name: '嵐圏・雷雲',     sky: 0x233142, fog: 0x2c3e50, ground: 0x16213e, pillar: 0x0f3460 }
+];
+
+/* =====================================================================
+   3. AUTH, UNIQUE DISPLAY NAME & ROOM MATCHMAKING (1-5 PLAYERS)
+===================================================================== */
 const screens = {
   login: $('screen-login'),
   profile: $('screen-profile'),
@@ -247,35 +660,11 @@ const screens = {
   gameover: $('screen-gameover'),
   hud: $('hud')
 };
+
 function showScreen(name) {
   Object.values(screens).forEach(el => el.classList.add('hidden'));
   if (screens[name]) screens[name].classList.remove('hidden');
 }
-
-const PLAYER_COLORS = [0xe63946, 0x38b000, 0x3a86ff, 0xffbe0b, 0x8338ec];
-const PASSENGER_SKINS = [0xf2c6a0, 0xe0ac82, 0xc68652, 0x8d5524, 0xf7d7c4];
-const PASSENGER_HAIR = [0x3d2b1f, 0x1a1a1a, 0x8b4513, 0xd4a373, 0x6b705c];
-const PASSENGER_CLOTHES = [0x457b9d, 0x2a9d8f, 0xe76f51, 0x1d3557, 0x6d597a, 0x264653, 0xbc6c25];
-
-const ITEM_DEFS = {
-  hammer:     { name: 'ハンマー',     icon: '🔨', heavy: false, color: 0xadb5bd },
-  beer:       { name: 'ビール',       icon: '🍺', heavy: false, color: 0xf4a261 },
-  meat:       { name: '肉',           icon: '🍖', heavy: false, color: 0xc1121f },
-  coffee:     { name: 'コーヒー',     icon: '☕', heavy: false, color: 0x6f4e37 },
-  suitcase:   { name: 'キャリー',     icon: '🧳', heavy: true,  color: 0x2a9d8f },
-  sunscreen:  { name: '日焼け止め',   icon: '🧴', heavy: false, color: 0xf1faee },
-  sunglasses: { name: 'サングラス',   icon: '🕶', heavy: false, color: 0x212529 },
-  chocolate:  { name: 'チョコ',       icon: '🍫', heavy: false, color: 0x4a2c2a },
-  banana:     { name: 'バナナの皮',   icon: '🍌', heavy: false, color: 0xffd166 },
-  hat:        { name: '帽子',         icon: '🧢', heavy: false, color: 0x4361ee }
-};
-
-const BIOMES = [
-  { name: '上空（海）', sky: 0x6ec6ff, fog: 0x9ad9ff, ground: 0x0077b6 },
-  { name: '砂漠・渓谷', sky: 0xf4d3a1, fog: 0xe9c496, ground: 0xc97b42 },
-  { name: '南極・氷原', sky: 0xcbe8f6, fog: 0xe0f2ff, ground: 0xe6f4fa },
-  { name: '嵐圏・雷雲', sky: 0x2c3e50, fog: 0x34495e, ground: 0x1b2631 }
-];
 
 let currentUser = null;
 let myProfile = null;
@@ -287,9 +676,6 @@ let roomPlayers = {};
 let isGameRunning = false;
 let lastSyncTime = 0;
 
-/* =====================================================================
-   3. 認証 & 表示名登録（重複不可）
-===================================================================== */
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
   if (!user) {
@@ -317,49 +703,49 @@ onAuthStateChanged(auth, async (user) => {
     }
   } catch (e) {
     showScreen('login');
-    $('login-error').textContent = 'DB接続エラー: ' + e.message;
+    $('login-error').textContent = 'Firebase接続エラー: ' + e.message;
   }
 });
 
 $('btn-google-login').onclick = async () => {
   $('login-error').textContent = '';
   try {
-    await signInWithPopup(auth, provider);
+    await signInWithPopup(auth, googleProvider);
   } catch (e) {
-    $('login-error').textContent = 'ログイン失敗: ' + e.message;
+    $('login-error').textContent = 'ログインに失敗しました（Firebaseの承認ドメインとGoogle認証を確認してください）: ' + e.message;
   }
 };
 
 $('btn-save-name').onclick = async () => {
-  const name = $('input-display-name').value.trim();
+  const rawName = $('input-display-name').value.trim();
   $('name-error').textContent = '';
-  if (name.length < 2 || name.length > 12) {
-    $('name-error').textContent = '2〜12文字で入力してください。';
+  if (rawName.length < 2 || rawName.length > 12) {
+    $('name-error').textContent = '表示名は2〜12文字で入力してください。';
     return;
   }
-  const nameKey = encodeURIComponent(name.toLowerCase());
+  const nameKey = encodeURIComponent(rawName.toLowerCase());
   try {
-    const txResult = await runTransaction(ref(db, `usernames/${nameKey}`), (current) => {
+    const tx = await runTransaction(ref(db, `usernames/${nameKey}`), (current) => {
       if (current && current.uid && current.uid !== currentUser.uid) {
-        return; // 中止（すでに使用中）
+        return; // 他人が使用中のためトランザクション中止
       }
-      return { uid: currentUser.uid, displayName: name, updatedAt: Date.now() };
+      return { uid: currentUser.uid, displayName: rawName, updatedAt: Date.now() };
     });
-    if (!txResult.committed) {
-      $('name-error').textContent = 'その表示名はすでに使われています。別の名前にしてください。';
+    if (!tx.committed) {
+      $('name-error').textContent = 'その表示名はすでに他のプレイヤーに使われています。別の名前にしてください。';
       return;
     }
     await set(ref(db, `users/${currentUser.uid}`), {
       uid: currentUser.uid,
-      displayName: name,
+      displayName: rawName,
       updatedAt: serverTimestamp()
     });
-    myProfile = { uid: currentUser.uid, displayName: name };
-    $('lobby-user-name').textContent = name;
+    myProfile = { uid: currentUser.uid, displayName: rawName };
+    $('lobby-user-name').textContent = rawName;
     showScreen('lobby');
     loadRooms();
   } catch (e) {
-    $('name-error').textContent = '登録エラー: ' + e.message;
+    $('name-error').textContent = '表示名の登録エラー: ' + e.message;
   }
 };
 
@@ -368,64 +754,72 @@ $('btn-logout').onclick = async () => {
   await signOut(auth);
 };
 
-/* =====================================================================
-   4. ロビー・部屋作成・全員プレイ押下で開始
-===================================================================== */
 async function loadRooms() {
   const listEl = $('room-list');
-  listEl.innerHTML = '<div style="opacity:0.7; font-size:0.85rem;">読み込み中...</div>';
+  listEl.innerHTML = '<div style="opacity:0.72; font-size:0.86rem;">部屋を検索中...</div>';
   try {
     const snap = await get(ref(db, 'rooms'));
     if (!snap.exists()) {
-      listEl.innerHTML = '<div style="opacity:0.7; font-size:0.85rem;">待機中の部屋がありません。新しく作ってください。</div>';
+      listEl.innerHTML = '<div style="opacity:0.72; font-size:0.86rem;">待機中の部屋はありません。新しく作成してください。</div>';
       return;
     }
-    const items = [];
+    const waitingRooms = [];
     snap.forEach((child) => {
-      const r = child.val();
-      if (r && r.status === 'waiting') items.push({ id: child.key, ...r });
+      const val = child.val();
+      if (val && val.status === 'waiting') {
+        waitingRooms.push({ id: child.key, ...val });
+      }
     });
-    if (items.length === 0) {
-      listEl.innerHTML = '<div style="opacity:0.7; font-size:0.85rem;">待機中の部屋がありません。新しく作ってください。</div>';
+    if (waitingRooms.length === 0) {
+      listEl.innerHTML = '<div style="opacity:0.72; font-size:0.86rem;">待機中の部屋はありません。新しく作成してください。</div>';
       return;
     }
     listEl.innerHTML = '';
-    items.forEach((r) => {
-      const div = document.createElement('div');
-      div.className = 'room-item';
-      div.innerHTML = `<span>${r.hostName} の部屋（${r.playerCount || 1}/${r.maxPlayers}人）</span>`;
+    waitingRooms.forEach((r) => {
+      const row = document.createElement('div');
+      row.className = 'room-item';
+      row.innerHTML = `<div><strong>${escapeHtml(r.hostName)}</strong> の部屋 <span style="opacity:0.8;">(${r.playerCount || 1}/${r.maxPlayers}人)</span></div>`;
       const btn = document.createElement('button');
       btn.textContent = '参加';
       btn.style.padding = '6px 14px';
-      btn.style.fontSize = '0.85rem';
+      btn.style.fontSize = '0.84rem';
       btn.disabled = (r.playerCount || 0) >= r.maxPlayers;
       btn.onclick = () => joinRoom(r.id);
-      div.appendChild(btn);
-      listEl.appendChild(div);
+      row.appendChild(btn);
+      listEl.appendChild(row);
     });
   } catch (e) {
-    listEl.innerHTML = `<div class="error-msg">部屋一覧エラー: ${e.message}</div>`;
+    listEl.innerHTML = `<div class="error-msg">部屋一覧の取得に失敗しました: ${escapeHtml(e.message)}</div>`;
   }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (s) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
 }
 
 $('btn-refresh-rooms').onclick = loadRooms;
 
 $('btn-create-room').onclick = async () => {
+  $('lobby-error').textContent = '';
   const maxPlayers = parseInt($('select-max-players').value, 10);
-  const newRoomRef = push(ref(db, 'rooms'));
-  const roomId = newRoomRef.key;
+  const newRef = push(ref(db, 'rooms'));
+  const roomId = newRef.key;
   try {
-    await set(newRoomRef, {
+    await set(newRef, {
       hostUid: currentUser.uid,
       hostName: myProfile.displayName,
       maxPlayers,
       playerCount: 1,
       status: 'waiting',
+      phase: 'flight',
       airportIndex: 1,
       biomeIndex: 0,
       distance: 0,
-      targetDistance: 500,
+      targetDistance: 450,
       planeTilt: 0,
+      planePitch: 0,
       doorOpen: false,
       holes: 0,
       ice: 0,
@@ -438,7 +832,7 @@ $('btn-create-room').onclick = async () => {
       ready: false,
       alive: true,
       isPilot: false,
-      x: 0, y: 1.5, z: 2, yaw: 0
+      x: 0, y: 1.5, z: 3, yaw: 0
     });
     enterRoom(roomId);
   } catch (e) {
@@ -447,33 +841,34 @@ $('btn-create-room').onclick = async () => {
 };
 
 async function joinRoom(roomId) {
+  $('lobby-error').textContent = '';
   try {
-    let joined = false;
+    let accepted = false;
     await runTransaction(ref(db, `rooms/${roomId}`), (r) => {
       if (!r || r.status !== 'waiting') return r;
       const count = r.playerCount || 0;
       if (count >= r.maxPlayers) return r;
-      joined = true;
+      accepted = true;
       return { ...r, playerCount: count + 1 };
     });
-    if (!joined) {
-      $('lobby-error').textContent = '満員か、すでに開始されています。';
+    if (!accepted) {
+      $('lobby-error').textContent = '満員か、すでにゲームが開始されています。';
       return;
     }
     const pSnap = await get(ref(db, `rooms/${roomId}/players`));
-    const currentCount = pSnap.exists() ? Object.keys(pSnap.val()).length : 0;
+    const idx = pSnap.exists() ? Object.keys(pSnap.val()).length : 0;
     await set(ref(db, `rooms/${roomId}/players/${currentUser.uid}`), {
       uid: currentUser.uid,
       displayName: myProfile.displayName,
-      colorIndex: currentCount % PLAYER_COLORS.length,
+      colorIndex: idx % PLAYER_COLORS.length,
       ready: false,
       alive: true,
       isPilot: false,
-      x: 0, y: 1.5, z: 2, yaw: 0
+      x: (idx - 2) * 0.9, y: 1.5, z: 3, yaw: 0
     });
     enterRoom(roomId);
   } catch (e) {
-    $('lobby-error').textContent = e.message;
+    $('lobby-error').textContent = '参加エラー: ' + e.message;
   }
 }
 
@@ -483,61 +878,67 @@ function enterRoom(roomId) {
   if (unsubRoom) unsubRoom();
   if (unsubPlayers) unsubPlayers();
 
-  const rRef = ref(db, `rooms/${roomId}`);
-  const pRef = ref(db, `rooms/${roomId}/players`);
-
-  unsubRoom = onValue(rRef, (snap) => {
+  unsubRoom = onValue(ref(db, `rooms/${roomId}`), (snap) => {
     if (!snap.exists()) {
       leaveRoomLocal();
       return;
     }
     currentRoomData = snap.val();
-    updateWaitingOrGame();
+    syncRoomScreenAndGame();
   });
 
-  unsubPlayers = onValue(pRef, (snap) => {
+  unsubPlayers = onValue(ref(db, `rooms/${roomId}/players`), (snap) => {
     roomPlayers = snap.exists() ? snap.val() : {};
-    updateWaitingOrGame();
+    syncRoomScreenAndGame();
     syncRemotePlayers();
   });
 }
 
-function updateWaitingOrGame() {
+function syncRoomScreenAndGame() {
   if (!currentRoomData) return;
   const pList = Object.values(roomPlayers || {});
+
   if (currentRoomData.status === 'waiting') {
     isGameRunning = false;
     showScreen('waiting');
-    $('waiting-room-title').textContent = `${currentRoomData.hostName} の部屋`;
-    $('waiting-count').textContent = `${pList.length} / ${currentRoomData.maxPlayers}`;
-    const full = pList.length >= currentRoomData.maxPlayers;
+    $('waiting-room-title').textContent = `${currentRoomData.hostName} のフライト待機室`;
+    $('waiting-count').textContent = `${pList.length} / ${currentRoomData.maxPlayers}人`;
+
+    const isFull = pList.length >= currentRoomData.maxPlayers;
+    const allReady = isFull && pList.length > 0 && pList.every(p => !!p.ready);
     const me = roomPlayers[currentUser.uid];
-    $('btn-ready').disabled = !full;
-    $('btn-ready').textContent = me?.ready ? '準備完了（キャンセル）' : 'プレイ（準備完了）';
-    $('waiting-status').textContent = full
-      ? (pList.every(p => p.ready) ? '全員準備完了！出発します...' : '全員が「プレイ」を押すと出発します！')
-      : `あと ${currentRoomData.maxPlayers - pList.length} 人揃うまで待機中...`;
+
+    $('btn-ready').disabled = !isFull;
+    $('btn-ready').textContent = me?.ready ? '準備完了中（押して解除）' : 'プレイ（準備完了）';
+
+    if (!isFull) {
+      $('waiting-status').textContent = `定員（${currentRoomData.maxPlayers}人）になるまであと ${currentRoomData.maxPlayers - pList.length} 人待ち...`;
+    } else if (!allReady) {
+      $('waiting-status').textContent = '全員揃いました！全員が「プレイ」を押すとスタートします！';
+    } else {
+      $('waiting-status').textContent = '全員が「プレイ」を押しました！離陸します...';
+    }
 
     const chips = $('waiting-players');
     chips.innerHTML = '';
-    pList.forEach(p => {
-      const c = document.createElement('div');
-      c.className = 'chip';
-      const hex = '#' + PLAYER_COLORS[(p.colorIndex || 0) % PLAYER_COLORS.length].toString(16).padStart(6, '0');
-      c.innerHTML = `<span class="dot" style="background:${hex}"></span>${p.displayName} ${p.ready ? '✅' : '⏳'}`;
-      chips.appendChild(c);
+    pList.forEach((p) => {
+      const colorHex = '#' + PLAYER_COLORS[(p.colorIndex || 0) % PLAYER_COLORS.length].toString(16).padStart(6, '0');
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.innerHTML = `<span class="dot" style="background:${colorHex}"></span>${escapeHtml(p.displayName)} ${p.ready ? '✅ プレイOK' : '⏳ 待機中'}`;
+      chips.appendChild(chip);
     });
 
-    if (full && pList.every(p => p.ready) && currentRoomData.hostUid === currentUser.uid) {
-      update(ref(db, `rooms/${currentRoomId}`), { status: 'playing' });
+    if (allReady && currentRoomData.hostUid === currentUser.uid) {
+      update(ref(db, `rooms/${currentRoomId}`), { status: 'playing', phase: 'flight' });
     }
   } else if (currentRoomData.status === 'playing') {
     if (!isGameRunning) {
       isGameRunning = true;
       showScreen('hud');
-      startGameEngine();
+      startGameLoop();
     }
-    applyRoomStateToGame();
+    applyRoomStateToHudAndWorld();
   } else if (currentRoomData.status === 'ended') {
     isGameRunning = false;
     document.exitPointerLock?.();
@@ -549,6 +950,7 @@ function updateWaitingOrGame() {
 $('btn-ready').onclick = async () => {
   const me = roomPlayers[currentUser.uid];
   if (!me || !currentRoomId) return;
+  sfx.grab();
   await update(ref(db, `rooms/${currentRoomId}/players/${currentUser.uid}`), { ready: !me.ready });
 };
 
@@ -562,7 +964,7 @@ $('btn-leave-room').onclick = async () => {
       if (nextCount === 0) await remove(ref(db, `rooms/${currentRoomId}`));
       else await update(ref(db, `rooms/${currentRoomId}`), { playerCount: nextCount });
     }
-  } catch (e) {}
+  } catch (_) {}
   leaveRoomLocal();
 };
 
@@ -581,7 +983,7 @@ function leaveRoomLocal() {
 }
 
 /* =====================================================================
-   5. Three.js 3D ワールド・キャラクター・飛行機
+   4. THREE.JS 3D SCENE, AIRPLANE, COCKPIT, BIOMES & CHARACTERS
 ===================================================================== */
 const renderer = new THREE.WebGLRenderer({ canvas: $('game-canvas'), antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -589,274 +991,463 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(BIOMES[0].sky);
-scene.fog = new THREE.FogExp2(BIOMES[0].fog, 0.008);
+scene.fog = new THREE.FogExp2(BIOMES[0].fog, 0.0065);
 
-const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 400);
+const camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.1, 450);
+
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x446688, 1.0));
-const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-dirLight.position.set(18, 30, 12);
-scene.add(dirLight);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a5a78, 1.05));
+const sunLight = new THREE.DirectionalLight(0xfff8e7, 1.3);
+sunLight.position.set(22, 36, 16);
+scene.add(sunLight);
 
-const groundMat = new THREE.MeshStandardMaterial({ color: BIOMES[0].ground, roughness: 0.9 });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), groundMat);
+// バイオーム地形（海・砂漠渓谷・南極氷原・嵐圏）
+const groundMat = new THREE.MeshStandardMaterial({ color: BIOMES[0].ground, roughness: 0.88 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), groundMat);
 ground.rotation.x = -Math.PI / 2;
-ground.position.y = -28;
+ground.position.y = -32;
 scene.add(ground);
 
+const terrainProps = [];
+const pillarMat = new THREE.MeshStandardMaterial({ color: BIOMES[0].pillar, roughness: 0.8 });
+for (let i = 0; i < 28; i++) {
+  const h = 8 + Math.random() * 22;
+  const r = 3 + Math.random() * 6;
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.65, r, h, 7), pillarMat);
+  mesh.position.set((Math.random() - 0.5) * 260, -32 + h * 0.5, (Math.random() - 0.5) * 260);
+  scene.add(mesh);
+  terrainProps.push(mesh);
+}
+
+// 雲＆空飛ぶ鳥/カモメ
 const clouds = [];
 const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
-for (let i = 0; i < 24; i++) {
+for (let i = 0; i < 28; i++) {
   const cg = new THREE.Group();
-  for (let j = 0; j < 3; j++) {
-    const sph = new THREE.Mesh(new THREE.SphereGeometry(2 + Math.random() * 2.5, 8, 8), cloudMat);
-    sph.position.set((j - 1) * 2.4, Math.random() * 1.2, Math.random() * 1.5);
+  for (let j = 0; j < 4; j++) {
+    const sph = new THREE.Mesh(new THREE.SphereGeometry(2.1 + Math.random() * 2.4, 8, 8), cloudMat);
+    sph.position.set((j - 1.5) * 2.1, Math.random() * 1.1, Math.random() * 1.4);
     cg.add(sph);
   }
-  cg.position.set((Math.random() - 0.5) * 140, -14 + Math.random() * 26, (Math.random() - 0.5) * 200);
+  cg.position.set((Math.random() - 0.5) * 160, -16 + Math.random() * 28, (Math.random() - 0.5) * 220);
   scene.add(cg);
   clouds.push(cg);
 }
 
+// 飛行機本体グループ（ロール・ピッチ連動）
 const planeGroup = new THREE.Group();
 scene.add(planeGroup);
 
-function buildAirplane() {
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0x264b8a, roughness: 0.7 });
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xe9ecef, roughness: 0.5 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0x3a506b, roughness: 0.6 });
-  const wingMat = new THREE.MeshStandardMaterial({ color: 0xdee2e6, metalness: 0.25, roughness: 0.4 });
+let rearDoorMesh = null;
+let pilotSeatMarker = null;
 
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.4, 24), floorMat);
+function buildAirplane() {
+  const carpetMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.78 });
+  const cabinWallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 });
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.25, roughness: 0.35 });
+
+  // 客室フロア（幅6.6, 長さ25）
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.4, 25), carpetMat);
   floor.position.set(0, -0.2, 0);
   planeGroup.add(floor);
 
-  [-3.1, 3.1].forEach(x => {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.4, 24), wallMat);
-    wall.position.set(x, 1.7, 0);
+  // 中央通路ライン
+  const aisle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 20), new THREE.MeshStandardMaterial({ color: 0x93c5fd }));
+  aisle.position.set(0, 0.01, 0);
+  planeGroup.add(aisle);
+
+  // 左右の壁と窓（外景色が見える窓枠）
+  [-3.2, 3.2].forEach((x) => {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.6, 25), cabinWallMat);
+    wall.position.set(x, 1.8, 0);
     planeGroup.add(wall);
+
     for (let z = -8; z <= 8; z += 4) {
       const win = new THREE.Mesh(
-        new THREE.BoxGeometry(0.36, 1.2, 2.0),
-        new THREE.MeshStandardMaterial({ color: 0xa8dadc, emissive: 0x4cc9f0, emissiveIntensity: 0.25, transparent: true, opacity: 0.75 })
+        new THREE.BoxGeometry(0.38, 1.25, 2.0),
+        new THREE.MeshStandardMaterial({
+          color: 0xbde0fe,
+          emissive: 0x4895ef,
+          emissiveIntensity: 0.22,
+          transparent: true,
+          opacity: 0.65
+        })
       );
-      win.position.set(x, 2.0, z);
+      win.position.set(x, 2.05, z);
       planeGroup.add(win);
     }
   });
 
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.35, 24), wallMat);
-  roof.position.set(0, 3.55, 0);
+  // 天井 & 照明
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.35, 25), cabinWallMat);
+  roof.position.set(0, 3.65, 0);
   planeGroup.add(roof);
 
-  const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.2, 1.5), trimMat);
-  consoleBox.position.set(0, 0.6, -11.0);
-  planeGroup.add(consoleBox);
+  for (let z = -8; z <= 8; z += 4) {
+    const lamp = new THREE.Mesh(
+      new THREE.BoxGeometry(1.4, 0.08, 0.4),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3b0, emissiveIntensity: 0.9 })
+    );
+    lamp.position.set(0, 3.45, z);
+    planeGroup.add(lamp);
+  }
 
-  const leftWing = new THREE.Mesh(new THREE.BoxGeometry(10, 0.25, 4.2), wingMat);
-  leftWing.position.set(-8.2, 0.0, 0);
-  const rightWing = new THREE.Mesh(new THREE.BoxGeometry(10, 0.25, 4.2), wingMat);
-  rightWing.position.set(8.2, 0.0, 0);
-  planeGroup.add(leftWing, rightWing);
+  // 頭上荷物棚 + 荷物の表現
+  [-2.35, 2.35].forEach((x) => {
+    const rack = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.2, 17), trimMat);
+    rack.position.set(x, 2.75, 0);
+    planeGroup.add(rack);
+  });
 
-  const seatMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.6 });
+  // コックピット計器・レーダー・機体ステータス画面
+  const cockpitDesk = new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.25, 1.6), trimMat);
+  cockpitDesk.position.set(0, 0.62, -11.4);
+  planeGroup.add(cockpitDesk);
+
+  const radarScreen = new THREE.Mesh(
+    new THREE.CircleGeometry(0.45, 20),
+    new THREE.MeshStandardMaterial({ color: 0x052e16, emissive: 0x10b981, emissiveIntensity: 0.75 })
+  );
+  radarScreen.position.set(1.5, 1.35, -10.58);
+  planeGroup.add(radarScreen);
+
+  const statusMonitor = new THREE.Mesh(
+    new THREE.BoxGeometry(2.3, 1.05, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x00b4d8, emissiveIntensity: 0.65 })
+  );
+  statusMonitor.position.set(0, 2.85, -11.8);
+  statusMonitor.rotation.x = 0.22;
+  planeGroup.add(statusMonitor);
+
+  // 操縦席インジケーター（ここでEを押すと操縦できる）
+  pilotSeatMarker = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42, 0.42, 0.08, 16),
+    new THREE.MeshStandardMaterial({ color: 0xffbe0b, emissive: 0xffbe0b, emissiveIntensity: 0.5 })
+  );
+  pilotSeatMarker.position.set(0, 0.05, -9.6);
+  planeGroup.add(pilotSeatMarker);
+
+  // 左右の主翼＆エンジン（外に出て氷をハンマーで叩き落とせる）
+  [-1, 1].forEach((side) => {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.28, 4.4), wingMat);
+    wing.position.set(side * 8.7, 0.05, 0);
+    planeGroup.add(wing);
+
+    const engine = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.75, 0.85, 2.4, 14),
+      new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.4, roughness: 0.4 })
+    );
+    engine.rotation.x = Math.PI / 2;
+    engine.position.set(side * 7.2, -0.55, -0.8);
+    planeGroup.add(engine);
+  });
+
+  // 乗客シート（左右4列＝8席）
+  const seatMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.65 });
   for (let row = 0; row < 4; row++) {
-    const z = -6 + row * 3.8;
-    [-1.95, 1.95].forEach(x => {
+    const z = -6.2 + row * 3.8;
+    [-2.05, 2.05].forEach((x) => {
       const seat = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.45, 1.1), seatMat);
-      base.position.y = 0.22;
-      const back = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 0.25), seatMat);
-      back.position.set(0, 0.85, 0.45);
-      seat.add(base, back);
+      const cushion = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.45, 1.1), seatMat);
+      cushion.position.y = 0.22;
+      const backrest = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.25, 0.25), seatMat);
+      backrest.position.set(0, 0.85, 0.45);
+      seat.add(cushion, backrest);
       seat.position.set(x, 0, z);
       planeGroup.add(seat);
     });
   }
+
+  // 後部ドア（空中でも開閉可能）
+  rearDoorMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(6.2, 3.3, 0.32),
+    new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.45 })
+  );
+  rearDoorMesh.position.set(0, 1.65, 12.3);
+  planeGroup.add(rearDoorMesh);
 }
 buildAirplane();
 
-const rearDoor = new THREE.Mesh(
-  new THREE.BoxGeometry(6.0, 3.2, 0.3),
-  new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.5 })
-);
-rearDoor.position.set(0, 1.6, 12);
-planeGroup.add(rearDoor);
-
-function createNameTag(text, colorHex = '#ffffff') {
+function createNameTagSprite(text, borderHex) {
   const canvas = document.createElement('canvas');
-  canvas.width = 256; canvas.height = 64;
+  canvas.width = 256;
+  canvas.height = 64;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = 'rgba(0,0,0,0.55)';
-  ctx.beginPath(); ctx.roundRect(12, 10, 232, 44, 16); ctx.fill();
-  ctx.font = 'bold 28px "Zen Maru Gothic", sans-serif';
-  ctx.fillStyle = colorHex;
+  ctx.fillStyle = 'rgba(8, 16, 28, 0.72)';
+  ctx.beginPath();
+  ctx.roundRect(10, 8, 236, 48, 18);
+  ctx.fill();
+  ctx.strokeStyle = borderHex;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.font = 'bold 26px "Zen Maru Gothic", sans-serif';
+  ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 128, 33);
+
   const tex = new THREE.CanvasTexture(canvas);
-  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-  spr.scale.set(1.8, 0.45, 1);
-  return spr;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  sprite.scale.set(1.9, 0.48, 1);
+  return sprite;
 }
 
+// プレイヤーキャラ（2枚目画像風：大きな飛び出し目＋パイロット帽＋個別カラー＋名前）
 function createPlayerCharacter(colorHex, name) {
   const g = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 });
-  const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.6 });
-  const hatMat = new THREE.MeshStandardMaterial({ color: 0x1d2d44, roughness: 0.5 });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
 
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.72, 8, 12), bodyMat);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.74, 8, 12), bodyMat);
   torso.position.y = 0.78;
-  const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.41, 0.58, 12), shirtMat);
-  shirt.position.y = 0.66;
+  const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.41, 0.56, 12), shirtMat);
+  shirt.position.y = 0.64;
   g.add(torso, shirt);
 
   const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
-  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
-  [-0.17, 0.17].forEach(ex => {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), eyeWhite);
-    e.position.set(ex, 1.18, -0.32);
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), pupilMat);
-    p.position.set(ex, 1.18, -0.45);
-    g.add(e, p);
+  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x090d16 });
+  [-0.17, 0.17].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.165, 12, 12), eyeWhite);
+    eye.position.set(ex, 1.18, -0.32);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), pupilMat);
+    pupil.position.set(ex, 1.18, -0.46);
+    g.add(eye, pupil);
   });
 
-  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.24, 12), hatMat);
-  hat.position.set(0, 1.44, 0);
-  g.add(hat);
+  // パイロット帽＆金エンブレム
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.24, 12), capMat);
+  cap.position.set(0, 1.45, 0);
+  const brim = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.28), capMat);
+  brim.position.set(0, 1.36, -0.35);
+  const emblem = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.08), new THREE.MeshStandardMaterial({ color: 0xffd166 }));
+  emblem.position.set(0, 1.45, -0.39);
+  g.add(cap, brim, emblem);
 
   if (name) {
-    const tag = createNameTag(name);
-    tag.position.y = 2.05;
+    const hexStr = '#' + colorHex.toString(16).padStart(6, '0');
+    const tag = createNameTagSprite(name, hexStr);
+    tag.position.y = 2.08;
     g.add(tag);
   }
   return g;
 }
 
+// 乗客NPC（1枚目・5枚目・6枚目画像風：毎回変わる肌色・髪型・服装＋大きな目＋危険乗客は武器所持）
 const passengers = [];
-function createPassenger(x, z, index) {
-  const g = new THREE.Group();
-  const skin = PASSENGER_SKINS[Math.floor(Math.random() * PASSENGER_SKINS.length)];
-  const hair = PASSENGER_HAIR[Math.floor(Math.random() * PASSENGER_HAIR.length)];
-  const cloth = PASSENGER_CLOTHES[Math.floor(Math.random() * PASSENGER_CLOTHES.length)];
-  const isDangerous = Math.random() < 0.22;
+function clearPassengers() {
+  passengers.forEach(p => planeGroup.remove(p.mesh));
+  passengers.length = 0;
+}
 
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.65, 8, 12), new THREE.MeshStandardMaterial({ color: cloth }));
-  body.position.y = 0.65;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), new THREE.MeshStandardMaterial({ color: skin }));
-  head.position.y = 1.18;
-  g.add(body, head);
+function populatePassengers(airportIndex) {
+  clearPassengers();
+  const count = Math.min(8, 4 + airportIndex);
+  const seats = [
+    [-2.05, -6.2], [2.05, -6.2],
+    [-2.05, -2.4], [2.05, -2.4],
+    [-2.05,  1.4], [2.05,  1.4],
+    [-2.05,  5.2], [2.05,  5.2]
+  ];
 
-  const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xffffff });
-  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x000000 });
-  [-0.14, 0.14].forEach(ex => {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), eyeWhite);
-    e.position.set(ex, 1.24, -0.27);
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), pupilMat);
-    p.position.set(ex, 1.24, -0.39);
-    g.add(e, p);
-  });
+  for (let i = 0; i < count; i++) {
+    const [sx, sz] = seats[i % seats.length];
+    const g = new THREE.Group();
+    const skin = PASSENGER_SKINS[Math.floor(Math.random() * PASSENGER_SKINS.length)];
+    const hair = PASSENGER_HAIR[Math.floor(Math.random() * PASSENGER_HAIR.length)];
+    const cloth = PASSENGER_CLOTHES[Math.floor(Math.random() * PASSENGER_CLOTHES.length)];
+    const isDangerous = Math.random() < Math.min(0.45, 0.22 + airportIndex * 0.05);
 
-  const hairMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.36, 10, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
-    new THREE.MeshStandardMaterial({ color: hair })
-  );
-  hairMesh.position.y = 1.38;
-  g.add(hairMesh);
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.64, 8, 12), new THREE.MeshStandardMaterial({ color: cloth }));
+    body.position.y = 0.65;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), new THREE.MeshStandardMaterial({ color: skin }));
+    head.position.y = 1.18;
+    g.add(body, head);
 
-  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.1, 0.76), new THREE.MeshStandardMaterial({ color: 0xffd166 }));
-  belt.position.y = 0.52;
-  belt.visible = false;
-  g.add(belt);
+    const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x050505 });
+    [-0.14, 0.14].forEach((ex) => {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.145, 10, 10), eyeWhite);
+      e.position.set(ex, 1.24, -0.27);
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), pupilMat);
+      p.position.set(ex, 1.24, -0.4);
+      g.add(e, p);
+    });
 
-  if (isDangerous) {
-    const gun = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.42), new THREE.MeshStandardMaterial({ color: 0x222222 }));
-    gun.position.set(0.38, 0.72, -0.3);
-    g.add(gun);
+    // 毎回ランダムな髪型（0: 丸みヘア, 1: リーゼント/角型, 2: キャップ）
+    const style = Math.floor(Math.random() * 3);
+    const hairMat = new THREE.MeshStandardMaterial({ color: hair });
+    const hairMesh = style === 0
+      ? new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat)
+      : style === 1
+        ? new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.25, 0.56), hairMat)
+        : new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.36, 0.24, 10), new THREE.MeshStandardMaterial({ color: 0x2a9d8f }));
+    hairMesh.position.y = 1.39;
+    g.add(hairMesh);
+
+    // シートベルト表示
+    const beltMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.78, 0.11, 0.78),
+      new THREE.MeshStandardMaterial({ color: 0xffd166 })
+    );
+    beltMesh.position.y = 0.54;
+    beltMesh.visible = false;
+    g.add(beltMesh);
+
+    // 危険な乗客の武器
+    if (isDangerous) {
+      const gun = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.18, 0.44),
+        new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.5, roughness: 0.3 })
+      );
+      gun.position.set(0.4, 0.74, -0.32);
+      g.add(gun);
+    }
+
+    g.position.set(sx, 0.22, sz);
+    planeGroup.add(g);
+
+    passengers.push({
+      id: i,
+      mesh: g,
+      beltMesh,
+      belted: false,
+      dangerous: isDangerous,
+      stunnedUntil: 0,
+      homePos: new THREE.Vector3(sx, 0.22, sz),
+      vel: new THREE.Vector3(),
+      pulledByLocal: false
+    });
   }
+}
 
-  g.position.set(x, 0.15, z);
-  planeGroup.add(g);
-  passengers.push({
-    id: index, mesh: g, beltMesh: belt, belted: false,
-    dangerous: isDangerous, stunnedUntil: 0
+/* =====================================================================
+   5. ITEMS, LUGGAGE, HOLES, WING ICE & GAMEPLAY STATE
+===================================================================== */
+const worldItems = [];
+function clearWorldItems() {
+  worldItems.forEach(it => planeGroup.remove(it.mesh));
+  worldItems.length = 0;
+}
+
+function spawnItem(type, x, y, z) {
+  const def = ITEM_DEFS[type] || ITEM_DEFS.beer;
+  const [sx, sy, sz] = def.scale;
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(sx, sy, sz),
+    new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.42 })
+  );
+  mesh.position.set(x, y, z);
+  planeGroup.add(mesh);
+
+  worldItems.push({
+    type,
+    mesh,
+    heavy: !!def.heavy,
+    picked: false,
+    pulledByLocal: false,
+    vel: new THREE.Vector3()
   });
 }
 
-const worldItems = [];
-function spawnItem(type, x, y, z) {
-  const def = ITEM_DEFS[type];
-  const geo = def.heavy ? new THREE.BoxGeometry(0.75, 0.55, 0.45) : new THREE.BoxGeometry(0.38, 0.38, 0.38);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.4 }));
-  mesh.position.set(x, y, z);
-  planeGroup.add(mesh);
-  worldItems.push({ type, mesh, vel: new THREE.Vector3(), heavy: def.heavy, picked: false });
+function populateCabinAndAirportItems(airportIndex) {
+  clearWorldItems();
+  const basePool = ['hammer', 'beer', 'meat', 'coffee', 'suitcase', 'sunscreen', 'sunglasses', 'chocolate', 'banana', 'hat'];
+  for (let i = 0; i < 12; i++) {
+    const t = basePool[i % basePool.length];
+    const x = (Math.random() - 0.5) * 3.8;
+    const z = -8.5 + i * 1.5;
+    spawnItem(t, x, 0.35, z);
+  }
+  // 空港エリア（後方 z=8〜11.5）にもキャリーケースや旅行荷物を配置して機内へ運べるようにする
+  const airportLuggage = ['suitcase', 'suitcase', 'sunscreen', 'sunglasses', 'chocolate', 'banana', 'hat'];
+  airportLuggage.forEach((t, idx) => {
+    spawnItem(t, -2.2 + (idx % 4) * 1.4, 0.35, 8.2 + Math.floor(idx / 4) * 2.0);
+  });
 }
 
 const holeMeshes = [];
 const iceMeshes = [];
+
+function clearHazards() {
+  holeMeshes.forEach(m => planeGroup.remove(m));
+  holeMeshes.length = 0;
+  iceMeshes.forEach(m => planeGroup.remove(m));
+  iceMeshes.length = 0;
+}
+
 function spawnHole() {
   const m = new THREE.Mesh(
-    new THREE.CircleGeometry(0.65, 12),
-    new THREE.MeshBasicMaterial({ color: 0x111111, side: THREE.DoubleSide })
+    new THREE.CircleGeometry(0.72, 14),
+    new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.DoubleSide })
   );
-  m.position.set((Math.random() - 0.5) * 3.8, 0.02, (Math.random() - 0.5) * 14);
+  m.position.set((Math.random() - 0.5) * 4.2, 0.03, (Math.random() - 0.5) * 16);
   m.rotation.x = -Math.PI / 2;
   planeGroup.add(m);
   holeMeshes.push(m);
 }
+
 function spawnIce() {
   const side = Math.random() < 0.5 ? -1 : 1;
   const m = new THREE.Mesh(
-    new THREE.DodecahedronGeometry(0.65, 0),
-    new THREE.MeshStandardMaterial({ color: 0xa8dadc, emissive: 0x4cc9f0, emissiveIntensity: 0.3, transparent: true, opacity: 0.85 })
+    new THREE.DodecahedronGeometry(0.72, 0),
+    new THREE.MeshStandardMaterial({
+      color: 0xa8dadc,
+      emissive: 0x4cc9f0,
+      emissiveIntensity: 0.35,
+      transparent: true,
+      opacity: 0.86
+    })
   );
-  m.position.set(side * (6 + Math.random() * 5), 0.55, (Math.random() - 0.5) * 2.4);
+  m.position.set(side * (5.5 + Math.random() * 6.2), 0.55, (Math.random() - 0.5) * 2.8);
   planeGroup.add(m);
   iceMeshes.push(m);
 }
 
-/* =====================================================================
-   6. 操作・インベントリ・同期・ゲームループ
-===================================================================== */
 const localPlayer = {
-  pos: new THREE.Vector3(0, 1.5, 4),
+  pos: new THREE.Vector3(0, 1.5, 3.5),
   vel: new THREE.Vector3(),
-  yaw: 0, pitch: 0,
+  yaw: 0,
+  pitch: 0,
   onGround: true,
   isPilot: false,
   alive: true,
-  inventory: ['hammer', 'coffee', 'meat', null, null],
+  inventory: ['hammer', 'coffee', 'meat', 'beer', null],
   activeSlot: 0,
-  carryingPassenger: null
+  pulledItem: null,
+  pulledPassenger: null
 };
 
 const keys = {};
 document.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (!isGameRunning) return;
-  if (['Digit1','Digit2','Digit3','Digit4','Digit5'].includes(e.code)) {
-    localPlayer.activeSlot = parseInt(e.code.replace('Digit',''), 10) - 1;
+  if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].includes(e.code)) {
+    localPlayer.activeSlot = parseInt(e.code.replace('Digit', ''), 10) - 1;
     renderInventory();
+    sfx.grab();
   }
-  if (e.code === 'KeyE') handleInteract();
+  if (e.code === 'KeyE') handleInteractE();
   if (e.code === 'KeyQ') handleUseOrThrow();
 });
 document.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
 renderer.domElement.addEventListener('click', () => {
-  if (isGameRunning && document.pointerLockElement !== renderer.domElement) {
+  if (!isGameRunning) return;
+  if (document.pointerLockElement !== renderer.domElement) {
     renderer.domElement.requestPointerLock?.();
-  } else if (isGameRunning) {
+  } else {
     handleUseOrThrow();
   }
 });
+
 document.addEventListener('mousemove', (e) => {
   if (!isGameRunning || document.pointerLockElement !== renderer.domElement) return;
   localPlayer.yaw -= e.movementX * 0.0024;
@@ -867,113 +1458,175 @@ function renderInventory() {
   const bar = $('inventory-bar');
   bar.innerHTML = '';
   for (let i = 0; i < 5; i++) {
-    const t = localPlayer.inventory[i];
-    const def = t ? ITEM_DEFS[t] : null;
-    const div = document.createElement('div');
-    div.className = 'slot' + (i === localPlayer.activeSlot ? ' active' : '');
-    div.innerHTML = `<span class="key">${i+1}</span><span class="icon">${def ? def.icon : ''}</span><span>${def ? def.name : '空き'}</span>`;
-    bar.appendChild(div);
+    const keyType = localPlayer.inventory[i];
+    const def = keyType ? ITEM_DEFS[keyType] : null;
+    const slot = document.createElement('div');
+    slot.className = 'slot' + (i === localPlayer.activeSlot ? ' active' : '');
+    slot.innerHTML = `<span class="key">${i + 1}</span><span class="icon">${def ? def.icon : ''}</span><span>${def ? def.name : '空き'}</span>`;
+    bar.appendChild(slot);
   }
 }
 
-function handleInteract() {
-  if (localPlayer.carryingPassenger) {
-    localPlayer.carryingPassenger = null;
+function updatePullStatusUI() {
+  const el = $('pull-status');
+  if (localPlayer.pulledItem) {
+    const def = ITEM_DEFS[localPlayer.pulledItem.type];
+    el.textContent = `🧳 ${def?.name || '大物'} を掴んで引っ張り中（Eで離す）`;
+    el.classList.remove('hidden');
+  } else if (localPlayer.pulledPassenger) {
+    el.textContent = '🧍 乗客を掴んで引っ張り中（Eで離す）';
+    el.classList.remove('hidden');
+  } else {
+    el.classList.add('hidden');
+  }
+}
+
+// Eキー：掴む・引く・離す・操縦席・ドア開閉・シートベルト
+function handleInteractE() {
+  if (!localPlayer.alive) return;
+
+  // 引っ張り中なら離す
+  if (localPlayer.pulledItem || localPlayer.pulledPassenger) {
+    if (localPlayer.pulledItem) localPlayer.pulledItem.pulledByLocal = false;
+    if (localPlayer.pulledPassenger) localPlayer.pulledPassenger.pulledByLocal = false;
+    localPlayer.pulledItem = null;
+    localPlayer.pulledPassenger = null;
+    updatePullStatusUI();
+    sfx.grab();
     return;
   }
-  if (localPlayer.pos.z < -9 && Math.abs(localPlayer.pos.x) < 1.5) {
+
+  // 操縦席
+  if (localPlayer.pos.z < -8.8 && Math.abs(localPlayer.pos.x) < 1.6) {
     localPlayer.isPilot = !localPlayer.isPilot;
-    $('hud-role').textContent = localPlayer.isPilot ? 'パイロット' : '乗務員';
+    $('hud-role').textContent = localPlayer.isPilot ? 'パイロット（操縦中）' : '乗務員';
+    sfx.grab();
+    showBanner(localPlayer.isPilot ? '🕹 操縦席に着席！WASD/矢印で機体を傾けよう' : '🧍 操縦席から立ち上がりました');
     return;
   }
-  if (localPlayer.pos.z > 10 && currentRoomId) {
-    update(ref(db, `rooms/${currentRoomId}`), { doorOpen: !currentRoomData?.doorOpen });
+
+  // 後部ドア開閉（空中でも可能）
+  if (localPlayer.pos.z > 10.2 && currentRoomId) {
+    const nextOpen = !currentRoomData?.doorOpen;
+    update(ref(db, `rooms/${currentRoomId}`), { doorOpen: nextOpen });
+    sfx.grab();
+    showBanner(nextOpen ? '🚪 飛行機のドアを開けました！落下注意！' : '🚪 飛行機のドアを閉めました！');
     return;
   }
-  for (let i = 0; i < worldItems.length; i++) {
-    const it = worldItems[i];
-    if (!it.picked && it.mesh.position.distanceTo(localPlayer.pos) < 2.2) {
-      const empty = localPlayer.inventory.indexOf(null);
-      if (empty !== -1) {
+
+  // 近くのアイテム（小物はスロットへ、大物キャリーケースは掴んで引っ張る）
+  for (const it of worldItems) {
+    if (it.picked) continue;
+    if (it.mesh.position.distanceTo(localPlayer.pos) < 2.3) {
+      if (it.heavy) {
+        it.pulledByLocal = true;
+        localPlayer.pulledItem = it;
+        updatePullStatusUI();
+        sfx.grab();
+        return;
+      }
+      const emptyIdx = localPlayer.inventory.indexOf(null);
+      if (emptyIdx !== -1) {
         it.picked = true;
         it.mesh.visible = false;
-        localPlayer.inventory[empty] = it.type;
+        localPlayer.inventory[emptyIdx] = it.type;
         renderInventory();
+        sfx.grab();
         return;
       }
     }
   }
+
+  // 近くの乗客（未装着ならシートベルト装着、装着済みなら掴んで引っ張る）
   for (const p of passengers) {
-    if (p.mesh.position.distanceTo(localPlayer.pos) < 2.2) {
+    if (p.mesh.position.distanceTo(localPlayer.pos) < 2.35) {
       if (!p.belted) {
         p.belted = true;
         p.beltMesh.visible = true;
-        showBanner('乗客のシートベルトを閉めました！');
+        sfx.grab();
+        showBanner('🔒 乗客のシートベルトを閉めました！');
+        return;
       } else {
-        localPlayer.carryingPassenger = p;
+        p.pulledByLocal = true;
+        localPlayer.pulledPassenger = p;
+        updatePullStatusUI();
+        sfx.grab();
+        return;
       }
-      return;
     }
   }
 }
 
+// 左クリック または Q：ハンマー修理・氷叩き落とし / アイテム投擲（危険乗客を1分間気絶）
 function handleUseOrThrow() {
+  if (!localPlayer.alive || localPlayer.isPilot) return;
   const itemType = localPlayer.inventory[localPlayer.activeSlot];
   if (!itemType) return;
 
   if (itemType === 'hammer') {
+    sfx.hammer();
+    // 機体の穴を修理
     for (let i = holeMeshes.length - 1; i >= 0; i--) {
-      if (holeMeshes[i].position.distanceTo(localPlayer.pos) < 3.0) {
+      if (holeMeshes[i].position.distanceTo(localPlayer.pos) < 3.2) {
         planeGroup.remove(holeMeshes[i]);
         holeMeshes.splice(i, 1);
         update(ref(db, `rooms/${currentRoomId}`), { holes: holeMeshes.length });
-        showBanner('🔨 穴を修理した！');
+        showBanner('🔨 ハンマーで機体の穴を修理した！');
         return;
       }
     }
+    // 翼の氷を叩き落とす
     for (let i = iceMeshes.length - 1; i >= 0; i--) {
-      if (iceMeshes[i].position.distanceTo(localPlayer.pos) < 3.2) {
+      if (iceMeshes[i].position.distanceTo(localPlayer.pos) < 3.4) {
         planeGroup.remove(iceMeshes[i]);
         iceMeshes.splice(i, 1);
         update(ref(db, `rooms/${currentRoomId}`), { ice: iceMeshes.length });
-        showBanner('❄ 翼の氷を叩き落とした！');
+        showBanner('❄ 翼についた氷をハンマーで叩き落とした！');
         return;
       }
     }
     return;
   }
 
-  const forward = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0.15, -Math.cos(localPlayer.yaw)).normalize();
-  const spawnPos = localPlayer.pos.clone().addScaledVector(forward, 1.0);
-  spawnItem(itemType, spawnPos.x, spawnPos.y, spawnPos.z);
+  // 投擲処理
+  const fwd = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0.2, -Math.cos(localPlayer.yaw)).normalize();
+  const startPos = localPlayer.pos.clone().addScaledVector(fwd, 0.9);
+  spawnItem(itemType, startPos.x, startPos.y, startPos.z);
   const thrown = worldItems[worldItems.length - 1];
-  thrown.vel.copy(forward).multiplyScalar(11);
+  thrown.vel.copy(fwd).multiplyScalar(12.5);
+
   localPlayer.inventory[localPlayer.activeSlot] = null;
   renderInventory();
+  sfx.throwItem();
 
+  // 危険な乗客にヒットしたら60秒間（1分間）気絶させる
   for (const p of passengers) {
-    if (p.dangerous && p.mesh.position.distanceTo(spawnPos) < 2.8) {
+    if (p.dangerous && p.mesh.position.distanceTo(startPos) < 3.2) {
       p.stunnedUntil = Date.now() + 60000;
       p.mesh.rotation.z = Math.PI / 2;
-      showBanner('💫 危険な乗客を1分間気絶させた！');
+      sfx.knockout();
+      showBanner('💫 危険な乗客に命中！1分間（60秒）気絶させました！');
     }
   }
 }
 
 let bannerTimer = null;
-function showBanner(msg) {
+function showBanner(text) {
   const b = $('event-banner');
-  b.textContent = msg;
+  b.textContent = text;
   b.classList.remove('hidden');
   clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(() => b.classList.add('hidden'), 3200);
+  bannerTimer = setTimeout(() => b.classList.add('hidden'), 3400);
 }
 
+/* =====================================================================
+   6. REMOTE PLAYERS SYNC & HUD / WORLD STATE APPLICATION
+===================================================================== */
 const remoteMeshes = {};
 function syncRemotePlayers() {
   if (!isGameRunning) return;
   for (const [uid, p] of Object.entries(roomPlayers || {})) {
-    if (uid === currentUser.uid) continue;
+    if (!currentUser || uid === currentUser.uid) continue;
     if (!remoteMeshes[uid]) {
       const m = createPlayerCharacter(PLAYER_COLORS[(p.colorIndex || 0) % PLAYER_COLORS.length], p.displayName);
       planeGroup.add(m);
@@ -992,90 +1645,163 @@ function syncRemotePlayers() {
   }
 }
 
-function applyRoomStateToGame() {
+function applyRoomStateToHudAndWorld() {
   if (!currentRoomData) return;
   const biome = BIOMES[(currentRoomData.biomeIndex || 0) % BIOMES.length];
   scene.background.setHex(biome.sky);
   scene.fog.color.setHex(biome.fog);
   groundMat.color.setHex(biome.ground);
+  pillarMat.color.setHex(biome.pillar);
+
+  const tiltDeg = Math.round(((currentRoomData.planeTilt || 0) * 180) / Math.PI);
   $('hud-biome').textContent = biome.name;
   $('hud-airport').textContent = currentRoomData.airportIndex || 1;
+  $('hud-phase').textContent = currentRoomData.phase === 'airport' ? '空港到着・搭乗中' : 'フライト中';
   $('hud-distance').textContent = Math.floor(currentRoomData.distance || 0);
-  $('hud-target').textContent = currentRoomData.targetDistance || 500;
-  $('hud-tilt').textContent = `${Math.round(((currentRoomData.planeTilt || 0) * 180) / Math.PI)}°`;
+  $('hud-target').textContent = currentRoomData.targetDistance || 450;
+
+  const tiltEl = $('hud-tilt');
+  tiltEl.textContent = `${tiltDeg}°`;
+  tiltEl.className = Math.abs(tiltDeg) > 22 ? 'warn-text' : 'ok-text';
+
   $('hud-holes').textContent = currentRoomData.holes || 0;
   $('hud-ice').textContent = currentRoomData.ice || 0;
   $('hud-door').textContent = currentRoomData.doorOpen ? '開' : '閉';
-  rearDoor.position.y = currentRoomData.doorOpen ? 4.8 : 1.6;
+
+  rearDoorMesh.position.y = currentRoomData.doorOpen ? 5.2 : 1.65;
   planeGroup.rotation.z = currentRoomData.planeTilt || 0;
+  planeGroup.rotation.x = currentRoomData.planePitch || 0;
 
   const pList = Object.values(roomPlayers || {});
   const aliveCount = pList.filter(p => p.alive !== false).length;
-  $('hud-alive').textContent = `${aliveCount}/${pList.length}`;
+  $('hud-alive').textContent = `${aliveCount}/${pList.length || 1}`;
+  $('hud-danger').textContent = passengers.filter(p => p.dangerous && Date.now() > p.stunnedUntil).length;
 }
 
-let initializedObjects = false;
-function startGameEngine() {
-  if (!initializedObjects) {
-    initializedObjects = true;
-    for (let row = 0; row < 4; row++) {
-      const z = -6 + row * 3.8;
-      createPassenger(-1.95, z, row * 2);
-      createPassenger(1.95, z, row * 2 + 1);
-    }
-    ['hammer','beer','meat','coffee','suitcase','sunscreen','sunglasses','chocolate','banana','hat'].forEach((t, i) => {
-      spawnItem(t, (Math.random() - 0.5) * 3.5, 0.35, -7 + i * 1.4);
-    });
+/* =====================================================================
+   7. MAIN 3D SIMULATION LOOP
+===================================================================== */
+let initializedWorldEntities = false;
+function startGameLoop() {
+  if (!initializedWorldEntities) {
+    initializedWorldEntities = true;
+    const stage = currentRoomData?.airportIndex || 1;
+    populatePassengers(stage);
+    populateCabinAndAirportItems(stage);
     renderInventory();
   }
-  animate();
+  requestAnimationFrame(animate);
 }
 
 const clock = new THREE.Clock();
-let eventCooldown = 14;
+let eventTimer = 11;
+
+function updateContextPrompt() {
+  const hint = $('prompt-hint');
+  if (!localPlayer.alive || localPlayer.isPilot) {
+    hint.classList.add('hidden');
+    return;
+  }
+  if (localPlayer.pulledItem || localPlayer.pulledPassenger) {
+    hint.textContent = '[E] 掴んでいるものを離す';
+    hint.classList.remove('hidden');
+    return;
+  }
+  if (localPlayer.pos.z < -8.8 && Math.abs(localPlayer.pos.x) < 1.6) {
+    hint.textContent = '[E] 操縦席に座る / 立つ';
+    hint.classList.remove('hidden');
+    return;
+  }
+  if (localPlayer.pos.z > 10.2) {
+    hint.textContent = `[E] ドアを${currentRoomData?.doorOpen ? '閉める' : '開ける'}`;
+    hint.classList.remove('hidden');
+    return;
+  }
+  for (const it of worldItems) {
+    if (!it.picked && it.mesh.position.distanceTo(localPlayer.pos) < 2.3) {
+      const def = ITEM_DEFS[it.type];
+      hint.textContent = it.heavy ? `[E] ${def.name}を掴んで引っ張る` : `[E] ${def.name}を拾う`;
+      hint.classList.remove('hidden');
+      return;
+    }
+  }
+  for (const p of passengers) {
+    if (p.mesh.position.distanceTo(localPlayer.pos) < 2.35) {
+      hint.textContent = p.belted ? '[E] 乗客を掴んで引っ張る' : '[E] シートベルトを閉める';
+      hint.classList.remove('hidden');
+      return;
+    }
+  }
+  hint.classList.add('hidden');
+}
 
 function animate() {
   if (!isGameRunning) return;
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
 
-  clouds.forEach(c => {
-    c.position.z += dt * 18;
-    if (c.position.z > 100) c.position.z = -100;
+  // 背景の雲と地形の移動
+  clouds.forEach((c) => {
+    c.position.z += dt * 22;
+    if (c.position.z > 120) c.position.z = -120;
+  });
+  terrainProps.forEach((tp) => {
+    tp.position.z += dt * 26;
+    if (tp.position.z > 130) {
+      tp.position.z = -130;
+      tp.position.x = (Math.random() - 0.5) * 260;
+    }
   });
 
   if (localPlayer.alive) {
     if (localPlayer.isPilot) {
-      let tiltDelta = 0;
-      if (keys['KeyA']) tiltDelta -= 0.9 * dt;
-      if (keys['KeyD']) tiltDelta += 0.9 * dt;
-      if (currentRoomData && Math.abs(tiltDelta) > 0.0001) {
-        const nextTilt = Math.max(-0.55, Math.min(0.55, (currentRoomData.planeTilt || 0) + tiltDelta));
-        update(ref(db, `rooms/${currentRoomId}`), { planeTilt: nextTilt });
+      // 操縦席でのロール・ピッチ操作
+      let rollDelta = 0;
+      let pitchDelta = 0;
+      if (keys['KeyA'] || keys['ArrowLeft']) rollDelta -= 1.05 * dt;
+      if (keys['KeyD'] || keys['ArrowRight']) rollDelta += 1.05 * dt;
+      if (keys['KeyW'] || keys['ArrowUp']) pitchDelta -= 0.45 * dt;
+      if (keys['KeyS'] || keys['ArrowDown']) pitchDelta += 0.45 * dt;
+
+      if (currentRoomData && (Math.abs(rollDelta) > 0.0001 || Math.abs(pitchDelta) > 0.0001)) {
+        const nextTilt = Math.max(-0.65, Math.min(0.65, (currentRoomData.planeTilt || 0) + rollDelta));
+        const nextPitch = Math.max(-0.32, Math.min(0.32, (currentRoomData.planePitch || 0) + pitchDelta));
+        update(ref(db, `rooms/${currentRoomId}`), { planeTilt: nextTilt, planePitch: nextPitch });
       }
     } else {
-      const moveSpeed = localPlayer.carryingPassenger ? 3.2 : 5.5;
+      // 大物（キャリーケース・乗客）を引っ張る時は少し移動速度が落ちる
+      const isPulling = !!(localPlayer.pulledItem || localPlayer.pulledPassenger);
+      const speed = isPulling ? 3.3 : 5.8;
+
       const fwd = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
       const right = new THREE.Vector3(Math.cos(localPlayer.yaw), 0, -Math.sin(localPlayer.yaw));
-      const dir = new THREE.Vector3();
-      if (keys['KeyW']) dir.add(fwd);
-      if (keys['KeyS']) dir.sub(fwd);
-      if (keys['KeyD']) dir.add(right);
-      if (keys['KeyA']) dir.sub(right);
-      if (dir.lengthSq() > 0) dir.normalize();
+      const moveDir = new THREE.Vector3();
+      if (keys['KeyW'] || keys['ArrowUp']) moveDir.add(fwd);
+      if (keys['KeyS'] || keys['ArrowDown']) moveDir.sub(fwd);
+      if (keys['KeyD'] || keys['ArrowRight']) moveDir.add(right);
+      if (keys['KeyA'] || keys['ArrowLeft']) moveDir.sub(right);
+      if (moveDir.lengthSq() > 0) moveDir.normalize();
 
-      localPlayer.pos.addScaledVector(dir, moveSpeed * dt);
-      localPlayer.pos.x -= (currentRoomData?.planeTilt || 0) * 3.8 * dt;
+      localPlayer.pos.addScaledVector(moveDir, speed * dt);
 
-      if (keys['Space'] && localPlayer.onGround) {
-        localPlayer.vel.y = 6.2;
-        localPlayer.onGround = false;
+      // 機体が大きく傾いた時（> 22° ≒ 0.38rad）の横滑り
+      const tilt = currentRoomData?.planeTilt || 0;
+      if (Math.abs(tilt) > 0.38) {
+        localPlayer.pos.x -= tilt * 5.2 * dt;
       }
-      localPlayer.vel.y -= 16 * dt;
+
+      // ジャンプ＆重力
+      if (keys['Space'] && localPlayer.onGround) {
+        localPlayer.vel.y = 6.5;
+        localPlayer.onGround = false;
+        sfx.jump();
+      }
+      localPlayer.vel.y -= 16.5 * dt;
       localPlayer.pos.y += localPlayer.vel.y * dt;
 
-      const onWing = Math.abs(localPlayer.pos.z) < 2.2 && Math.abs(localPlayer.pos.x) < 13.0;
-      const inCabin = Math.abs(localPlayer.pos.x) < 3.0 && localPlayer.pos.z > -11.5 && localPlayer.pos.z < 12.0;
+      const onWing = Math.abs(localPlayer.pos.z) < 2.2 && Math.abs(localPlayer.pos.x) < 14.0;
+      const inCabin = Math.abs(localPlayer.pos.x) < 3.05 && localPlayer.pos.z > -11.8 && localPlayer.pos.z < 12.1;
+
       if ((inCabin || onWing) && localPlayer.pos.y <= 1.5 && localPlayer.vel.y <= 0) {
         localPlayer.pos.y = 1.5;
         localPlayer.vel.y = 0;
@@ -1084,93 +1810,140 @@ function animate() {
         localPlayer.onGround = false;
       }
 
-      if (localPlayer.pos.y < -8) {
+      // 飛行機から落下した場合
+      if (localPlayer.pos.y < -9) {
         localPlayer.alive = false;
-        showBanner('💀 飛行機から落ちた！次の空港で復活します');
+        updatePullStatusUI();
+        localPlayer.pulledItem = null;
+        localPlayer.pulledPassenger = null;
+        sfx.knockout();
+        showBanner('💀 飛行機から落下！次の空港到着時に復活します');
+
         update(ref(db, `rooms/${currentRoomId}/players/${currentUser.uid}`), { alive: false });
-        const allDead = Object.values(roomPlayers || {}).every(p => p.uid === currentUser.uid ? true : p.alive === false);
-        if (allDead) update(ref(db, `rooms/${currentRoomId}`), { status: 'ended' });
+        const allDead = Object.values(roomPlayers || {}).every((p) =>
+          p.uid === currentUser.uid ? false : p.alive === false
+        );
+        if (allDead) {
+          update(ref(db, `rooms/${currentRoomId}`), { status: 'ended' });
+        }
       }
     }
 
-    if (localPlayer.carryingPassenger) {
-      localPlayer.carryingPassenger.mesh.position.set(localPlayer.pos.x, 0.35, localPlayer.pos.z - 1.1);
+    // 掴んで引っ張っている大物（キャリーケース・乗客）の追従
+    const pullAnchor = localPlayer.pos.clone().add(
+      new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw)).multiplyScalar(1.25)
+    );
+    if (localPlayer.pulledItem && !localPlayer.pulledItem.picked) {
+      localPlayer.pulledItem.mesh.position.lerp(new THREE.Vector3(pullAnchor.x, 0.36, pullAnchor.z), 0.25);
+    }
+    if (localPlayer.pulledPassenger) {
+      localPlayer.pulledPassenger.mesh.position.lerp(new THREE.Vector3(pullAnchor.x, 0.22, pullAnchor.z), 0.22);
     }
   }
 
-  const now = Date.now();
-  passengers.forEach(p => {
-    if (p.stunnedUntil > 0 && now > p.stunnedUntil) {
-      p.stunnedUntil = 0;
-      p.mesh.rotation.z = 0;
+  // 傾きすぎ（>22°）による未固定アイテムの滑り・飛散
+  const tiltVal = currentRoomData?.planeTilt || 0;
+  worldItems.forEach((it) => {
+    if (it.picked || it.pulledByLocal) return;
+    if (Math.abs(tiltVal) > 0.38) {
+      it.mesh.position.x -= tiltVal * 6.5 * dt;
     }
-  });
-
-  worldItems.forEach(it => {
-    if (it.picked) return;
     if (it.vel.lengthSq() > 0.01) {
       it.vel.y -= 15 * dt;
       it.mesh.position.addScaledVector(it.vel, dt);
-      if (it.mesh.position.y < 0.22) {
-        it.mesh.position.y = 0.22;
-        it.vel.multiplyScalar(0.5);
+      if (it.mesh.position.y < 0.24) {
+        it.mesh.position.y = 0.24;
+        it.vel.multiplyScalar(0.55);
         it.vel.y = 0;
       }
     }
   });
 
+  // 乗客の60秒気絶タイマー解除
+  const nowMs = Date.now();
+  passengers.forEach((p) => {
+    if (p.stunnedUntil > 0 && nowMs > p.stunnedUntil) {
+      p.stunnedUntil = 0;
+      p.mesh.rotation.z = 0;
+      showBanner('😮 気絶していた乗客が目を覚ましました！');
+    }
+  });
+
+  updateContextPrompt();
+
+  // ホストによるイベント発生＆空港進行（空港ごとに難易度上昇）
   if (currentRoomData && currentRoomData.hostUid === currentUser.uid) {
-    eventCooldown -= dt;
-    if (eventCooldown <= 0) {
-      eventCooldown = Math.max(7, 16 - (currentRoomData.airportIndex || 1));
+    eventTimer -= dt;
+    const airportStage = currentRoomData.airportIndex || 1;
+    if (eventTimer <= 0) {
+      eventTimer = Math.max(6.5, 14.5 - airportStage * 1.2);
       if (Math.random() < 0.5) {
         spawnHole();
-        showBanner('⚡ 嵐圏の雷で機体に穴が空いた！ハンマーで叩いて直せ！');
+        sfx.thunder();
+        showBanner('⚡ 嵐圏の雷で機体に穴が空いた！ハンマーで叩いて修理しよう！');
         update(ref(db, `rooms/${currentRoomId}`), { holes: holeMeshes.length });
       } else {
         spawnIce();
-        showBanner('❄ 翼が凍った！外に出て氷をハンマーで叩き落とせ！');
+        sfx.thunder();
+        showBanner('❄ 翼が凍結！外に出て氷をハンマーで叩き落とそう！');
         update(ref(db, `rooms/${currentRoomId}`), { ice: iceMeshes.length });
       }
     }
 
     if (performance.now() - lastSyncTime > 500) {
-      const nextDist = (currentRoomData.distance || 0) + 12;
-      if (nextDist >= (currentRoomData.targetDistance || 500)) {
-        const nextAirport = (currentRoomData.airportIndex || 1) + 1;
+      const nextDist = (currentRoomData.distance || 0) + 14;
+      const targetDist = currentRoomData.targetDistance || 450;
+      if (nextDist >= targetDist) {
+        const nextAirport = airportStage + 1;
+        const nextBiome = (nextAirport - 1) % BIOMES.length;
         update(ref(db, `rooms/${currentRoomId}`), {
           airportIndex: nextAirport,
-          biomeIndex: (nextAirport - 1) % BIOMES.length,
+          biomeIndex: nextBiome,
           distance: 0,
-          targetDistance: 500 + nextAirport * 150
+          targetDistance: 450 + nextAirport * 150,
+          planeTilt: 0,
+          planePitch: 0
         });
-        showBanner(`🛬 空港 #${nextAirport} に到着！脱落した仲間が復活しました`);
-        Object.keys(roomPlayers || {}).forEach(uid => {
+        sfx.chime();
+        showBanner(`🛬 空港 #${nextAirport} に到着！荷物チェック＆落下メンバー全員復活！`);
+
+        // 脱落した全プレイヤーを次の空港で復活
+        Object.keys(roomPlayers || {}).forEach((uid) => {
           update(ref(db, `rooms/${currentRoomId}/players/${uid}`), { alive: true });
         });
         localPlayer.alive = true;
-        localPlayer.pos.set(0, 1.5, 4);
+        localPlayer.isPilot = false;
+        localPlayer.pos.set(0, 1.5, 3.5);
+        localPlayer.vel.set(0, 0, 0);
+        $('hud-role').textContent = '乗務員';
+        populatePassengers(nextAirport);
+        populateCabinAndAirportItems(nextAirport);
       } else {
         update(ref(db, `rooms/${currentRoomId}`), { distance: nextDist });
       }
     }
   }
 
-  if (performance.now() - lastSyncTime > 150 && currentRoomId) {
+  // 自プレイヤー座標同期（約140msごと）
+  if (performance.now() - lastSyncTime > 140 && currentRoomId && currentUser) {
     lastSyncTime = performance.now();
     update(ref(db, `rooms/${currentRoomId}/players/${currentUser.uid}`), {
-      x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z,
-      yaw: localPlayer.yaw, isPilot: localPlayer.isPilot, alive: localPlayer.alive
+      x: Number(localPlayer.pos.x.toFixed(2)),
+      y: Number(localPlayer.pos.y.toFixed(2)),
+      z: Number(localPlayer.pos.z.toFixed(2)),
+      yaw: Number(localPlayer.yaw.toFixed(3)),
+      isPilot: localPlayer.isPilot,
+      alive: localPlayer.alive
     }).catch(() => {});
   }
 
-  const localCam = localPlayer.pos.clone();
-  localCam.applyEuler(planeGroup.rotation);
-  camera.position.copy(localCam);
+  // カメラを飛行機の傾きに追従させる
+  const worldCamPos = localPlayer.pos.clone().applyEuler(planeGroup.rotation);
+  camera.position.copy(worldCamPos);
   camera.rotation.order = 'YXZ';
   camera.rotation.y = localPlayer.yaw;
   camera.rotation.x = localPlayer.pitch;
-  camera.rotation.z = planeGroup.rotation.z * 0.5;
+  camera.rotation.z = planeGroup.rotation.z * 0.65;
 
   renderer.render(scene, camera);
 }
