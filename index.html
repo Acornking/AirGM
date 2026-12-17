@@ -1,237 +1,1164 @@
-<!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>わいわいエアライン</title>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SKY CHAOS 3D - オンライン飛行機サバイバル</title>
 <style>
-body{margin:0;overflow:hidden;font-family:system-ui,sans-serif;background:#7ec8ee;color:#14263d}
-#ui{position:fixed;inset:0;display:grid;place-items:center}
-.box{background:#fff;padding:24px;border-radius:18px;min-width:280px;text-align:center;border-top:10px solid #e8483b}
-button,input,select{font:inherit;padding:8px 14px;margin:4px;border-radius:8px;border:2px solid #14263d}
-button{background:#ffcb30;cursor:pointer;font-weight:700}
-#hud,#inv,#msg{position:fixed;left:12px;background:#14263de0;color:#fff;padding:10px;border-radius:10px;white-space:pre-line}
-#hud{top:12px}#inv{bottom:12px}#msg{bottom:64px;font-size:13px}
-[hidden]{display:none!important}
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap');
+  * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+  body, html { width: 100%; height: 100%; overflow: hidden; font-family: 'Zen Maru Gothic', 'Fredoka', sans-serif; background: #0d1b2a; color: #fff; }
+  #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .overlay {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, rgba(13,27,42,0.72), rgba(5,10,20,0.92));
+    backdrop-filter: blur(8px); z-index: 50;
+  }
+  .hidden { display: none !important; }
+  .card {
+    background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.22);
+    border-radius: 24px; padding: 28px 34px; width: min(520px, 92vw);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: center;
+  }
+  h1 { font-size: 2.2rem; font-weight: 900; letter-spacing: 0.04em; margin-bottom: 6px; text-shadow: 0 4px 16px rgba(0,180,255,0.6); }
+  .sub { font-size: 0.9rem; opacity: 0.85; margin-bottom: 20px; }
+  button {
+    cursor: pointer; border: none; border-radius: 14px; padding: 12px 22px;
+    font-size: 1rem; font-weight: 700; font-family: inherit;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    color: #0b132b; background: linear-gradient(135deg, #4cc9f0, #4895ef);
+    box-shadow: 0 6px 18px rgba(72,149,239,0.45);
+  }
+  button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(72,149,239,0.65); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.secondary { background: rgba(255,255,255,0.18); color: #fff; box-shadow: none; }
+  button.danger { background: linear-gradient(135deg, #ff595e, #e63946); color: #fff; }
+  button.ready-btn { background: linear-gradient(135deg, #80ed99, #38b000); color: #052e16; }
+
+  input[type="text"], select {
+    width: 100%; padding: 12px 16px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.25);
+    background: rgba(0,0,0,0.35); color: #fff; font-size: 1rem; font-family: inherit; margin: 8px 0 14px;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: #4cc9f0; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .room-list { max-height: 160px; overflow-y: auto; text-align: left; margin: 12px 0; }
+  .room-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.08); border-radius: 12px; padding: 8px 12px; margin-bottom: 6px;
+  }
+  .player-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0; }
+  .chip {
+    padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.15);
+    font-size: 0.88rem; display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .error-msg { color: #ff8fa3; font-size: 0.88rem; min-height: 1.2em; margin-top: 6px; }
+
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+  .hud-top {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+  .pill {
+    background: rgba(10,18,30,0.68); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 16px; padding: 8px 14px; backdrop-filter: blur(6px); font-size: 0.88rem;
+  }
+  #event-banner {
+    position: absolute; top: 74px; left: 50%; transform: translateX(-50%);
+    background: rgba(230,57,70,0.92); border: 2px solid #fff; border-radius: 16px;
+    padding: 8px 20px; font-weight: 900; font-size: 0.98rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  #crosshair {
+    position: absolute; top: 50%; left: 50%; width: 12px; height: 12px;
+    transform: translate(-50%, -50%); border: 2px solid rgba(255,255,255,0.9);
+    border-radius: 50%; box-shadow: 0 0 6px rgba(0,0,0,0.8);
+  }
+  #inventory-bar {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px;
+  }
+  .slot {
+    width: 66px; height: 66px; border-radius: 14px; background: rgba(10,18,30,0.72);
+    border: 2px solid rgba(255,255,255,0.25); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 0.72rem; text-align: center;
+    padding: 4px; position: relative; transition: transform 0.12s, border-color 0.12s;
+  }
+  .slot.active { border-color: #4cc9f0; transform: translateY(-6px) scale(1.06); background: rgba(76,201,240,0.25); }
+  .slot .key { position: absolute; top: 3px; left: 6px; font-size: 0.68rem; opacity: 0.7; }
+  .slot .icon { font-size: 1.45rem; }
+  .controls-help {
+    position: absolute; bottom: 18px; left: 16px;
+    background: rgba(10,18,30,0.62); border-radius: 12px; padding: 8px 12px; font-size: 0.76rem; line-height: 1.5;
+  }
 </style>
-<div id="ui"><div class="box" id="box">読み込み中…</div></div>
-<div id="hud" hidden></div><div id="inv" hidden></div>
-<div id="msg" hidden>WASD移動 / Space跳ぶ / E掴む・離す / 1〜5選択 / クリック投げる
-F 使う(修理・配膳・ベルト・ドア・操縦席) / T 離陸(操縦中)
-操縦中: A・D傾き、W・S機首</div>
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+
+<!-- 1. ログイン画面 -->
+<div id="screen-login" class="overlay">
+  <div class="card">
+    <h1>✈️ SKY CHAOS 3D</h1>
+    <p class="sub">GitHub Pages × Firebase オンライン飛行機サバイバル</p>
+    <button id="btn-google-login">Googleアカウントでログイン</button>
+    <div id="login-error" class="error-msg"></div>
+  </div>
+</div>
+
+<!-- 2. 表示名登録画面 -->
+<div id="screen-profile" class="overlay hidden">
+  <div class="card">
+    <h1>表示名を決めよう</h1>
+    <p class="sub">他のプレイヤーが使っている名前は使えません（2〜12文字）</p>
+    <input type="text" id="input-display-name" maxlength="12" placeholder="例: キャプテン太郎" />
+    <button id="btn-save-name">決定してロビーへ</button>
+    <div id="name-error" class="error-msg"></div>
+  </div>
+</div>
+
+<!-- 3. ロビー画面 -->
+<div id="screen-lobby" class="overlay hidden">
+  <div class="card">
+    <h1>フライトロビー</h1>
+    <p class="sub">ようこそ、<strong id="lobby-user-name"></strong> さん</p>
+    <div style="text-align:left; font-size:0.86rem;">人数を選んで部屋を作る（1〜5人）</div>
+    <div class="row">
+      <select id="select-max-players" style="width:120px; margin:0;">
+        <option value="1">1人</option>
+        <option value="2">2人</option>
+        <option value="3">3人</option>
+        <option value="4">4人</option>
+        <option value="5" selected>5人</option>
+      </select>
+      <button id="btn-create-room">部屋を作成</button>
+    </div>
+    <div style="text-align:left; font-size:0.86rem; margin-top:16px;">参加できる部屋</div>
+    <div id="room-list" class="room-list"></div>
+    <div class="row">
+      <button id="btn-refresh-rooms" class="secondary">更新</button>
+      <button id="btn-logout" class="secondary">ログアウト</button>
+    </div>
+    <div id="lobby-error" class="error-msg"></div>
+  </div>
+</div>
+
+<!-- 4. 待機室画面 -->
+<div id="screen-waiting" class="overlay hidden">
+  <div class="card">
+    <h1 id="waiting-room-title">待機室</h1>
+    <p class="sub">定員 <span id="waiting-count">0/5</span> — 全員揃って全員「プレイ」を押すと出発！</p>
+    <div id="waiting-players" class="player-chips"></div>
+    <div class="row">
+      <button id="btn-ready" class="ready-btn" disabled>プレイ（準備完了）</button>
+      <button id="btn-leave-room" class="danger">退出</button>
+    </div>
+    <div id="waiting-status" class="error-msg" style="color:#a8dadc;"></div>
+  </div>
+</div>
+
+<!-- 5. ゲームオーバー画面 -->
+<div id="screen-gameover" class="overlay hidden">
+  <div class="card">
+    <h1>💥 全員墜落...</h1>
+    <p class="sub">到達空港数: <strong id="gameover-airports">0</strong></p>
+    <button id="btn-back-lobby">ロビーに戻る</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="pill">
+      <div>📍 <strong id="hud-biome">上空（海）</strong> | 空港 <strong id="hud-airport">1</strong></div>
+      <div>距離: <strong id="hud-distance">0</strong> / <strong id="hud-target">500</strong>m | 傾き: <strong id="hud-tilt">0°</strong></div>
+    </div>
+    <div class="pill" style="text-align:right;">
+      <div>🛠 機体穴: <strong id="hud-holes">0</strong> | ❄ 翼氷: <strong id="hud-ice">0</strong> | 🚪 ドア: <strong id="hud-door">閉</strong></div>
+      <div>🧑‍✈️ 状態: <strong id="hud-role">乗務員</strong> | 生存: <strong id="hud-alive">1/1</strong></div>
+    </div>
+  </div>
+  <div id="event-banner" class="hidden"></div>
+  <div id="crosshair"></div>
+  <div class="controls-help">
+    <strong>WASD</strong> 移動 / 操縦（席で）<br>
+    <strong>Space</strong> ジャンプ / <strong>E</strong> 掴む・離す・シートベルト・ドア<br>
+    <strong>左クリック / Q</strong> 投げる・ハンマー使用<br>
+    <strong>1〜5</strong> 手持ちスロット選択
+  </div>
+  <div id="inventory-bar"></div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "firebase/app": "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js",
+    "firebase/auth": "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js",
+    "firebase/firestore": "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js"
+  }
+}
+</script>
+
 <script type="module">
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getDatabase,ref,get,set,update,push,remove,onValue,onDisconnect} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-// ▼ Firebaseコンソールの値に置き換える
-const app=initializeApp({apiKey:"YOUR_API_KEY",authDomain:"YOUR_ID.firebaseapp.com",databaseURL:"https://YOUR_ID-default-rtdb.firebaseio.com",projectId:"YOUR_ID",appId:"YOUR_APP_ID"});
-const auth=getAuth(app),db=getDatabase(app),R=p=>ref(db,p),$=id=>document.getElementById(id);
-const COL=['#e8392f','#2f7de8','#35b53a','#f2b705','#a04bd6'],LANDS=[['砂漠','#d9a65c'],['南極','#eef6ff'],['海上','#1d74b8'],['森','#3f8a45'],['夜の街','#2a2f4a']];
-const NAMES={hammer:'ハンマー',beer:'ビール',meat:'肉',coffee:'コーヒー',sun:'日焼け止め',glass:'サングラス',choco:'チョコ',banana:'バナナの皮',hat:'帽子',bag:'キャリーケース',p:'乗客'};
-let uid,name,code,room,me,W,slot=0,keys={},started=false;
-const rnd=a=>a[Math.random()*a.length|0],rr=(a,b)=>a+Math.random()*(b-a),id=()=>Math.random().toString(36).slice(2,8);
-function show(html,binds={}){$('ui').hidden=false;$('box').innerHTML=html;for(const k in binds)$(k).onclick=()=>binds[k]().catch(e=>alert(e.message));}
+import * as THREE from 'three';
+import { initializeApp } from 'firebase/app';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'firebase/auth';
+import {
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+  collection, query, where, getDocs, onSnapshot, runTransaction, serverTimestamp
+} from 'firebase/firestore';
 
-onAuthStateChanged(auth,async u=>{
- if(!u)return show('<h1>✈ わいわいエアライン</h1><button id="g">Googleでログイン</button>',{g:()=>signInWithPopup(auth,new GoogleAuthProvider())});
- uid=u.uid;const s=(await get(R('users/'+uid))).val()||{};name=s.name;
- if(!name)return askName();
- if(s.room&&(await get(R(`rooms/${s.room}/members/${uid}`))).exists())return join(s.room);
- lobby();
+/* =====================================================================
+   1. Firebase 設定（ご自身のプロジェクト設定に書き換えてください）
+===================================================================== */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+/* =====================================================================
+   2. UI 要素 & 状態
+===================================================================== */
+const $ = (id) => document.getElementById(id);
+const screens = {
+  login: $('screen-login'),
+  profile: $('screen-profile'),
+  lobby: $('screen-lobby'),
+  waiting: $('screen-waiting'),
+  gameover: $('screen-gameover'),
+  hud: $('hud')
+};
+function showScreen(name) {
+  Object.values(screens).forEach(el => el.classList.add('hidden'));
+  if (screens[name]) screens[name].classList.remove('hidden');
+}
+
+const PLAYER_COLORS = [0xe63946, 0x38b000, 0x3a86ff, 0xffbe0b, 0x8338ec];
+const PASSENGER_SKINS = [0xf2c6a0, 0xe0ac82, 0xc68652, 0x8d5524, 0xf7d7c4];
+const PASSENGER_HAIR = [0x3d2b1f, 0x1a1a1a, 0x8b4513, 0xd4a373, 0x6b705c];
+const PASSENGER_CLOTHES = [0x457b9d, 0x2a9d8f, 0xe76f51, 0x1d3557, 0x6d597a, 0x264653, 0xbc6c25];
+
+const ITEM_DEFS = {
+  hammer:     { name: 'ハンマー',     icon: '🔨', heavy: false, color: 0xadb5bd },
+  beer:       { name: 'ビール',       icon: '🍺', heavy: false, color: 0xf4a261 },
+  meat:       { name: '肉',           icon: '🍖', heavy: false, color: 0xc1121f },
+  coffee:     { name: 'コーヒー',     icon: '☕', heavy: false, color: 0x6f4e37 },
+  suitcase:   { name: 'キャリー',     icon: '🧳', heavy: true,  color: 0x2a9d8f },
+  sunscreen:  { name: '日焼け止め',   icon: '🧴', heavy: false, color: 0xf1faee },
+  sunglasses: { name: 'サングラス',   icon: '🕶', heavy: false, color: 0x212529 },
+  chocolate:  { name: 'チョコ',       icon: '🍫', heavy: false, color: 0x4a2c2a },
+  banana:     { name: 'バナナの皮',   icon: '🍌', heavy: false, color: 0xffd166 },
+  hat:        { name: '帽子',         icon: '🧢', heavy: false, color: 0x4361ee }
+};
+
+const BIOMES = [
+  { name: '上空（海）', sky: 0x6ec6ff, fog: 0x9ad9ff, ground: 0x0077b6 },
+  { name: '砂漠・渓谷', sky: 0xf4d3a1, fog: 0xe9c496, ground: 0xc97b42 },
+  { name: '南極・氷原', sky: 0xcbe8f6, fog: 0xe0f2ff, ground: 0xe6f4fa },
+  { name: '嵐圏・雷雲', sky: 0x2c3e50, fog: 0x34495e, ground: 0x1b2631 }
+];
+
+let currentUser = null;
+let myProfile = null;
+let currentRoomId = localStorage.getItem('sky_chaos_room_id') || null;
+let roomUnsub = null;
+let playersUnsub = null;
+let currentRoomData = null;
+let roomPlayers = {};
+let isGameRunning = false;
+let lastSyncTime = 0;
+
+/* =====================================================================
+   3. 認証 & 表示名登録（重複不可）
+===================================================================== */
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  if (!user) {
+    showScreen('login');
+    return;
+  }
+  try {
+    const uSnap = await getDoc(doc(db, 'users', user.uid));
+    if (uSnap.exists() && uSnap.data().displayName) {
+      myProfile = uSnap.data();
+      $('lobby-user-name').textContent = myProfile.displayName;
+      if (currentRoomId) {
+        const rSnap = await getDoc(doc(db, 'rooms', currentRoomId));
+        if (rSnap.exists() && rSnap.data().status !== 'ended') {
+          enterRoom(currentRoomId);
+          return;
+        }
+        currentRoomId = null;
+        localStorage.removeItem('sky_chaos_room_id');
+      }
+      showScreen('lobby');
+      loadRooms();
+    } else {
+      showScreen('profile');
+    }
+  } catch (e) {
+    showScreen('login');
+    $('login-error').textContent = 'Firestore接続エラー: ' + e.message;
+  }
 });
-function askName(){show('<h2>表示名を決める</h2><input id="n" maxlength="12"><button id="ok">決定</button>',{ok:async()=>{
- const n=$('n').value.trim();if(!n||/[.#$\[\]\/<>&"]/.test(n))throw Error('使えない文字があります');
- const k=R('names/'+n.toLowerCase());
- try{await set(k,uid)}catch{throw Error('その名前は使われています')}
- await set(R(`users/${uid}/name`),n);name=n;lobby();}})}
-function lobby(){show(`<h2>${name} さん</h2><select id="s">${[1,2,3,4,5].map(i=>`<option value="${i}">${i}人`).join('')}</select><button id="c">部屋を作る</button><br><input id="r" placeholder="部屋コード" maxlength="6"><button id="j">入る</button>`,{
- c:async()=>{const c=id().toUpperCase();await set(R(`rooms/${c}/meta`),{host:uid,size:+$('s').value});await join(c)},
- j:()=>join($('r').value.trim().toUpperCase())})}
-async function join(c){
- const m=(await get(R(`rooms/${c}/meta`))).val();if(!m)throw Error('部屋がありません');
- let n=(await get(R(`rooms/${c}/members/${uid}`))).val();
- if(n===null){for(let i=0;i<m.size&&n===null;i++)try{await set(R(`rooms/${c}/slots/${i}`),uid);n=String(i)}catch{}
-  if(n===null)throw Error('満員です');await set(R(`rooms/${c}/members/${uid}`),n);}
- code=c;await set(R(`users/${uid}/room`),c);
- me=(await get(R(`rooms/${c}/players/${uid}`))).val()||{x:0,y:0,z:4+ +n,a:0};
- Object.assign(me,{name,c:+n,on:true,drag:me.drag||null,inv:me.inv||[]});
- await set(R(`rooms/${c}/players/${uid}`),me);
- onDisconnect(R(`rooms/${c}/players/${uid}/on`)).set(false);
- onValue(R('rooms/'+c),s=>{room=s.val();if(!room)return;if(!isHost()||!W)W=room.world;if(W){fix(W);if(!started){started=true;$('ui').hidden=true;['hud','inv','msg'].forEach(i=>$(i).hidden=false)}}else wait();});
-}
-function wait(){const P=room.players||{},n=Object.keys(P).length,full=n>=room.meta.size,all=full&&Object.keys(P).every(k=>room.ready?.[k]);
- show(`<h2>部屋 ${code}</h2><p>${n} / ${room.meta.size}人</p>${Object.entries(P).map(([k,p])=>`<div style="color:${COL[p.c]}">${p.name} ${room.ready?.[k]?'✅':'…'}</div>`).join('')}<button id="p" ${full?'':'disabled'}>プレイ</button>`,{p:()=>set(R(`rooms/${code}/ready/${uid}`),true)});
- if(all&&isHost()){W=newWorld();set(R(`rooms/${code}/world`),W)}}
-const hostId=()=>Object.entries(room.players||{}).filter(([,p])=>p.on).sort((a,b)=>a[1].c-b[1].c)[0]?.[0];
-const isHost=()=>hostId()===uid;
-const fix=w=>{w.e||={};w.h||={}};
 
-// ---- ワールド(ホストが計算) ----
-function newWorld(){const w={level:1,phase:'ground',prog:0,roll:0,pitch:0,hp:100,score:0,ice:0,storm:0,pilot:'',msg:'乗客と荷物を機内へ。全員乗ったら離陸',e:{},h:{}};
- ['hammer','hammer','coffee','coffee','beer','beer','meat','meat','banana','hat','sun','glass','choco'].forEach((t,i)=>w.e[id()]={t,x:(i%2?2.3:-2.3),y:0,z:-7+(i>>1)*1.6});
- board(w);return w}
-function board(w){for(const k in w.e)if(['p','bag'].includes(w.e[k].t))delete w.e[k];
- const n=5+Math.min(w.level,5);
- for(let i=0;i<n;i++){w.e[id()]={t:'p',x:rr(-6,6),y:0,z:rr(17,26),s:Math.random()*1e6|0,arm:w.level>1&&i<w.level/2,ko:0,belt:false,want:null};
-  if(i%2)w.e[id()]={t:'bag',x:rr(-6,6),y:0,z:rr(17,26),s:Math.random()*1e6|0}}}
-const inside=e=>Math.abs(e.x)<3&&Math.abs(e.z)<14;
-function act(a){const w=W,p=room.players?.[a.u],e=w.e[a.i];if(!p)return;
- if(a.k==='grab'&&e&&!e.by){e.by=a.u;e.belt=false;e.v=null}
- if(a.k==='drop'&&e&&e.by===a.u){e.by=null;e.x=a.x;e.y=a.y;e.z=a.z;e.v=a.v||null}
- if(a.k==='pilot')w.pilot=w.pilot===a.u?'':w.pilot||a.u;
- if(a.k==='door')w[a.i]=!w[a.i];
- if(a.k==='belt'&&e&&!e.ko){e.belt=!e.belt;if(e.belt)w.score+=5}
- if(a.k==='serve'&&e&&w.e[a.f]&&e.want===w.e[a.f].t){e.want=null;delete w.e[a.f];w.score+=20;w.e[id()]={t:a.t,x:rr(-2,2),y:0,z:12}}
- if(a.k==='fix'){if(w.h[a.i])delete w.h[a.i];else if(a.i==='ice')w.ice=Math.max(0,w.ice-12)}
- if(a.k==='takeoff'&&w.pilot===a.u&&w.phase==='ground'){
-  if(Object.values(w.e).some(e=>['p','bag'].includes(e.t)&&!e.arm&&!inside(e)))w.msg='まだ乗っていない客か荷物があります';
-  else{for(const k in w.e){const e=w.e[k];if(e.arm&&!inside(e))delete w.e[k]}w.phase='fly';w.prog=0;w.msg='離陸! 安全第一で'}}
-}
-function sim(dt){const w=W,P=room.players||{},L=w.level,fly=w.phase==='fly';
- for(const [k,a] of Object.entries(room.actions||{})){act(a);delete room.actions[k];remove(R(`rooms/${code}/actions/${k}`))}
- const pl=P[w.pilot];if(pl&&(pl.dead||!pl.on))w.pilot='';
- if(fly){
-  const c=P[w.pilot]||{};w.roll+=((c.ix||0)*25+(Math.random()-.5)*(10+L*4)*(w.storm?3:1)+w.roll*.08)*dt;
-  w.pitch+=((c.iz||0)*18+(Math.random()-.5)*(4+L))*dt;w.roll=T.MathUtils.clamp(w.roll,-35,35);w.pitch=T.MathUtils.clamp(w.pitch,-20,20);
-  w.prog+=dt*100/(90+L*15);w.storm=Math.max(0,w.storm-dt);
-  if(Math.random()<dt*.012*L){const ev=rnd(['storm','ice','turb','order']);
-   if(ev==='storm'){w.storm=20;w.msg='⚡ 嵐圏に突入!'}
-   if(ev==='ice'){w.ice=60;w.msg='❄ 翼が凍った! ドアから出てハンマー'}
-   if(ev==='turb'){w.roll+=rnd([-18,18]);w.msg='乱気流!'}
-   if(ev==='order')w.msg='お客様が呼んでいます'}
-  if(w.storm&&Math.random()<dt*.12){w.h[id()]={x:rnd([-2.7,2.7]),z:rr(-9,11)};w.msg='⚡ 落雷! 火災と穴。ハンマーで直して'}
-  if(w.ice>30)w.roll+=dt*4;
-  w.hp-=dt*.6*Object.keys(w.h).length;
-  if(w.prog>=100){if(Math.abs(w.roll)<10&&Math.abs(w.pitch)<10){w.phase='ground';w.level++;w.score+=100;w.ice=w.storm=0;w.pilot='';board(w);w.msg=`空港に到着! 第${w.level}便の準備`}else{w.prog=99;w.msg='着陸するには機体を水平に!'}}
- }else{w.roll*=.9;w.pitch*=.9}
- for(const e of Object.values(w.e)){
-  if(e.by){if(!P[e.by]||P[e.by].dead)e.by=null;continue}
-  if(e.t==='p'){if(e.ko&&Date.now()>e.ko)e.ko=0;
-   if(fly&&!e.ko&&!e.arm&&!e.want&&Math.random()<dt*.008*L)e.want=rnd(['coffee','beer','meat']);
-   if(fly&&e.arm&&!e.ko&&inside(e)&&Math.random()<dt*.04){w.roll+=rnd([-14,14]);w.msg='🔫 危険な客が暴れている! 物を投げて!'}}
-  if(e.v){e.x+=e.v[0]*dt;e.y+=e.v[1]*dt;e.z+=e.v[2]*dt;e.v[1]-=15*dt;
-   for(const o of Object.values(w.e))if(o.t==='p'&&o!==e&&!o.ko&&Math.hypot(o.x-e.x,o.z-e.z)<.8&&e.y<2){o.ko=Date.now()+60000;e.v[0]=e.v[2]=0}
-   if(e.y<=0){e.y=0;e.v=null}}
-  if(fly&&!(e.t==='p'&&e.belt)){const s=Math.abs(w.roll)>12?w.roll*.08:0,q=Math.abs(w.pitch)>8?w.pitch*.1:0;e.x+=s*dt;e.z+=q*dt;
-   if(s&&e.t!=='p'&&e.y===0&&Math.random()<dt)e.v=[s,4,q];
-   const door=(e.x>0?w.dR:w.dL)&&Math.abs(e.z)<1.2;
-   if(Math.abs(e.z)<14&&Math.abs(e.x)>2.8&&!door&&Math.abs(e.x)<3.5)e.x=Math.sign(e.x)*2.8;
-   if(Math.abs(e.x)>3.5&&e.t!=='hammer'){e.y-=8*dt}}
- }
- for(const k in w.e)if(w.e[k].y<-10)delete w.e[k];
- if(!Object.values(w.e).some(e=>e.t==='hammer'))w.e[id()]={t:'hammer',x:0,y:0,z:-9};
- const live=Object.values(P).filter(p=>p.on);
- if(w.phase!=='over'&&(w.hp<=0||live.length&&live.every(p=>p.dead))){w.phase='over';w.msg='ゲーム終了'}
- set(R(`rooms/${code}/world`),w);
+$('btn-google-login').onclick = async () => {
+  $('login-error').textContent = '';
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    $('login-error').textContent = 'ログイン失敗（承認ドメインを確認してください）: ' + e.message;
+  }
+};
+
+$('btn-save-name').onclick = async () => {
+  const name = $('input-display-name').value.trim();
+  $('name-error').textContent = '';
+  if (name.length < 2 || name.length > 12) {
+    $('name-error').textContent = '2〜12文字で入力してください。';
+    return;
+  }
+  const nameKey = name.toLowerCase();
+  try {
+    await runTransaction(db, async (tx) => {
+      const nameRef = doc(db, 'usernames', nameKey);
+      const userRef = doc(db, 'users', currentUser.uid);
+      const nameSnap = await tx.get(nameRef);
+      if (nameSnap.exists() && nameSnap.data().uid !== currentUser.uid) {
+        throw new Error('ALREADY_TAKEN');
+      }
+      tx.set(nameRef, { uid: currentUser.uid, displayName: name, createdAt: serverTimestamp() });
+      tx.set(userRef, { uid: currentUser.uid, displayName: name, updatedAt: serverTimestamp() }, { merge: true });
+    });
+    myProfile = { uid: currentUser.uid, displayName: name };
+    $('lobby-user-name').textContent = name;
+    showScreen('lobby');
+    loadRooms();
+  } catch (e) {
+    $('name-error').textContent = e.message === 'ALREADY_TAKEN'
+      ? 'その表示名はすでに使われています。別の名前にしてください。'
+      : '登録エラー: ' + e.message;
+  }
+};
+
+$('btn-logout').onclick = async () => {
+  localStorage.removeItem('sky_chaos_room_id');
+  await signOut(auth);
+};
+
+/* =====================================================================
+   4. ロビー・部屋作成・全員プレイ押下で開始
+===================================================================== */
+async function loadRooms() {
+  const listEl = $('room-list');
+  listEl.innerHTML = '<div style="opacity:0.7; font-size:0.85rem;">読み込み中...</div>';
+  try {
+    const q = query(collection(db, 'rooms'), where('status', '==', 'waiting'));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      listEl.innerHTML = '<div style="opacity:0.7; font-size:0.85rem;">待機中の部屋がありません。新しく作ってください。</div>';
+      return;
+    }
+    listEl.innerHTML = '';
+    snap.forEach(d => {
+      const r = d.data();
+      const div = document.createElement('div');
+      div.className = 'room-item';
+      div.innerHTML = `<span>${r.hostName} の部屋（${r.playerCount || 1}/${r.maxPlayers}人）</span>`;
+      const btn = document.createElement('button');
+      btn.textContent = '参加';
+      btn.style.padding = '6px 14px';
+      btn.style.fontSize = '0.85rem';
+      btn.disabled = (r.playerCount || 0) >= r.maxPlayers;
+      btn.onclick = () => joinRoom(d.id);
+      div.appendChild(btn);
+      listEl.appendChild(div);
+    });
+  } catch (e) {
+    listEl.innerHTML = `<div class="error-msg">部屋一覧エラー: ${e.message}</div>`;
+  }
 }
 
-// ---- 3D ----
-const rd=new T.WebGLRenderer({antialias:true});rd.setSize(innerWidth,innerHeight);document.body.prepend(rd.domElement);
-const sc=new T.Scene(),cam=new T.PerspectiveCamera(60,innerWidth/innerHeight,.1,900);
-onresize=()=>{rd.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
-sc.background=new T.Color('#8fd0f4');sc.fog=new T.Fog('#8fd0f4',80,400);sc.add(new T.HemisphereLight('#fff','#667',2.2));
-const M=c=>new T.MeshStandardMaterial({color:c,roughness:.6});
-function mesh(g,c,x=0,y=0,z=0,par){const m=new T.Mesh(g,M(c));m.position.set(x,y,z);par?.add(m);return m}
-const box=(w,h,d,c,x,y,z,par)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,par),ball=(r,c,x,y,z,par)=>mesh(new T.SphereGeometry(r,14,10),c,x,y,z,par),cyl=(a,b,h,c,x,y,z,par)=>mesh(new T.CylinderGeometry(a,b,h,16),c,x,y,z,par);
-const plane=new T.Group();sc.add(plane);
-box(6,.3,28,'#34508c',0,-.15,0,plane);box(1.2,.02,28,'#24365f',0,.01,0,plane);
-const hull=mesh(new T.CylinderGeometry(3.3,3.3,28,24,1,true,-Math.PI/2,Math.PI),'#f4f6fa',0,0,0,plane);hull.rotation.x=Math.PI/2;hull.scale.z=.7;hull.material.side=2;
-for(const s of[-1,1]){for(const z of[-7.6,7.6]){box(.2,1,12.8,'#e9edf3',s*3.1,.5,z,plane);box(.25,.15,12.8,'#e8483b',s*3.1,1.05,z,plane);for(let k=-5;k<6;k+=2)box(.26,.55,.8,'#8fd0f4',s*3.1,.6,z+k,plane)}
- box(11,.25,5,'#cfd6e0',s*8.6,-.15,0,plane);const en=cyl(.8,.65,3,'#e8483b',s*7,-1,-.8,plane);en.rotation.x=Math.PI/2;box(5,.2,2,'#cfd6e0',s*5,0,12.5,plane)}
-box(.25,4,3,'#e8483b',0,-2,13,plane);
-const nose=ball(3.25,'#f4f6fa',0,-1.6,-14.5,plane);nose.scale.set(1,.55,1.3);
-box(3,.9,.6,'#333c4d',0,.45,-13.3,plane);box(.8,.8,.8,'#2f5fb0',0,.3,-11.8,plane);
-for(let z=-8;z<12;z+=2.4)for(const x of[-2.2,2.2]){box(.9,.35,.8,'#3c78d8',x,.2,z,plane);box(.9,1,.18,'#3c78d8',x,.7,z+.45,plane)}
-const doors=[-1,1].map(s=>box(.2,1.6,2.4,'#ffcb30',s*3.1,.8,0,plane));
-const ice=[-1,1].map(s=>box(10,.12,4,'#bdefff',s*8.6,.05,0,plane));
-const apron=new T.Group();plane.add(apron);box(16,.3,16,'#777f8a',0,-.17,22,apron);box(8,5,1,'#d8dee8',0,2.5,30.5,apron);
-const ground=mesh(new T.PlaneGeometry(900,900),'#d9a65c',0,-60,0,sc);ground.rotation.x=-Math.PI/2;
-const scenery=Array.from({length:70},()=>{const m=cyl(rr(1,5),rr(5,12),rr(8,30),'#b57a42',rr(-200,200),-55,rr(-250,150),sc);return m});
+$('btn-refresh-rooms').onclick = loadRooms;
 
-function label(t,c){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.font='bold 34px sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeText(t,128,44);g.fillStyle=c;g.fillText(t,128,44);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false}));s.scale.set(2,.5,1);return s}
-function person(skin,shirt,hair,pilot){const g=new T.Group(),limb=(x,y,h,c)=>{const q=new T.Group();q.position.set(x,y,0);cyl(.11,.13,h,c,0,-h/2,0,q);ball(.13,skin,0,-h,0,q);g.add(q);return q};
- cyl(.27,.33,.65,shirt,0,.8,0,g);ball(.4,skin,0,1.45,0,g);
- for(const x of[-.17,.17]){ball(.17,'#fff',x,1.56,-.32,g);ball(.045,'#111',x,1.56,-.485,g)}
- ball(.07,skin,0,1.37,-.4,g);box(.2,.03,.03,'#522',0,1.23,-.36,g);box(.6,.09,.5,'#222',0,.5,0,g);
- if(pilot){cyl(.3,.33,.2,'#1d2747',0,1.88,0,g);box(.5,.05,.25,'#111',0,1.79,-.3,g);box(.15,.07,.02,'#fc3',0,1.9,-.33,g)}
- else if(hair.s===1)for(let i=0;i<14;i++)ball(.13,hair.c,Math.cos(i)*.25,1.8+(i%3)*.05,Math.sin(i)*.25,g);
- else if(hair.s===2)box(.5,.28,.55,hair.c,0,1.85,0,g);else{const h=ball(.41,hair.c,0,1.6,.08,g);h.scale.y=.8}
- g.limbs=[limb(-.16,.5,.4,pilot?skin:'#3a4358'),limb(.16,.5,.4,pilot?skin:'#3a4358'),limb(-.37,1.05,.45,shirt),limb(.37,1.05,.45,shirt)];return g}
-function thing(e){const g=new T.Group(),t=e.t;
- if(t==='p'){const s=e.s,h=(s%360)/360,q=person(rnd(['#f0b088','#c9845a','#ffd2b0','#8d5a3b']),new T.Color().setHSL(h,.6,.5),{s:s%3,c:['#3b2417','#111','#d98a2b','#eee'][s%4]});if(e.arm){box(.1,.15,.45,'#111',.45,.65,-.15,q)}return q}
- if(t==='bag'){box(.7,.9,.4,new T.Color().setHSL(e.s%100/100,.7,.45),0,.5,0,g);box(.3,.25,.08,'#222',0,1.05,0,g)}
- else if(t==='hammer'){box(.09,.6,.09,'#9a6a35',0,.3,0,g);box(.4,.18,.18,'#777',0,.62,0,g)}
- else if(t==='meat'){const m=ball(.2,'#a94a32',0,.2,0,g);m.scale.y=.6;cyl(.05,.05,.3,'#fff',.25,.2,0,g).rotation.z=1.57}
- else if(t==='banana')for(let i=0;i<4;i++)box(.4,.05,.1,'#ffd91a',0,.05,0,g).rotation.y=i*.8;
- else if(t==='hat'){cyl(.35,.35,.05,'#6b3f8f',0,.05,0,g);cyl(.2,.22,.25,'#6b3f8f',0,.18,0,g)}
- else if(t==='glass'){for(const x of[-.13,.13])box(.2,.12,.04,'#111',x,.1,0,g);box(.1,.02,.02,'#111',0,.14,0,g)}
- else if(t==='choco')box(.35,.08,.22,'#5a2e17',0,.05,0,g);
- else{cyl(.13,.1,.35,{coffee:'#8a4b2a',beer:'#f2a900',sun:'#ff8f3d'}[t],0,.2,0,g);cyl(.14,.14,.06,'#fff',0,.4,0,g)}
- return g}
-const objs={},tags={};
-function sync(store,k,make){return store[k]||(store[k]=plane.add(make())&&plane.children.at(-1))}
+$('btn-create-room').onclick = async () => {
+  const maxPlayers = parseInt($('select-max-players').value, 10);
+  const roomRef = doc(collection(db, 'rooms'));
+  try {
+    await setDoc(roomRef, {
+      hostUid: currentUser.uid,
+      hostName: myProfile.displayName,
+      maxPlayers,
+      playerCount: 1,
+      status: 'waiting',
+      airportIndex: 1,
+      biomeIndex: 0,
+      distance: 0,
+      targetDistance: 500,
+      planeTilt: 0,
+      doorOpen: false,
+      holes: 0,
+      ice: 0,
+      createdAt: serverTimestamp()
+    });
+    await setDoc(doc(db, 'rooms', roomRef.id, 'players', currentUser.uid), {
+      uid: currentUser.uid,
+      displayName: myProfile.displayName,
+      colorIndex: 0,
+      ready: false,
+      alive: true,
+      isPilot: false,
+      x: 0, y: 1.5, z: 2, yaw: 0,
+      updatedAt: serverTimestamp()
+    });
+    enterRoom(roomRef.id);
+  } catch (e) {
+    $('lobby-error').textContent = '部屋作成エラー: ' + e.message;
+  }
+};
 
-// ---- 操作 ----
-let vy=0;
-function send(k,o={}){push(R(`rooms/${code}/actions`),{k,u:uid,...o})}
-const near=f=>Object.entries(W.e).filter(([k,e])=>!e.by&&!me.inv.includes(k)&&f(e)&&Math.hypot(e.x-me.x,e.z-me.z)<1.7).sort((a,b)=>Math.hypot(a[1].x-me.x,a[1].z-me.z)-Math.hypot(b[1].x-me.x,b[1].z-me.z))[0];
-const drop=(k,v)=>send('drop',{i:k,x:me.x-Math.sin(me.a)*.8,y:v?1.2:0,z:me.z-Math.cos(me.a)*.8,v:v||null});
-function toss(){const k=me.drag||me.inv[slot];if(!k||!W)return;drop(k,[-Math.sin(me.a)*9,4,-Math.cos(me.a)*9]);if(me.drag)me.drag=null;else me.inv.splice(slot,1)}
-onkeyup=e=>keys[e.code]=false;
-onkeydown=e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(!started||me.dead||e.repeat)return;
- const n=+e.key;if(n>=1&&n<=5)slot=n-1;
- if(e.code==='KeyE'){if(me.drag){drop(me.drag);me.drag=null;return}const f=near(()=>true);if(!f)return;const[k,o]=f;
-  if(o.t==='p'||o.t==='bag'){me.drag=k;send('grab',{i:k})}else if(me.inv.length<5){me.inv.push(k);send('grab',{i:k})}}
- if(e.code==='KeyT')send('takeoff');
- if(e.code==='KeyF'){const k=me.inv[slot],t=W.e[k]?.t,p=near(o=>o.t==='p'),hole=Object.entries(W.h).find(([,h])=>Math.hypot(h.x-me.x,h.z-me.z)<1.8);
-  if(W.pilot===uid||Math.hypot(me.x,me.z+11.8)<1.5)send('pilot');
-  else if(t==='hammer'&&hole)send('fix',{i:hole[0]});
-  else if(t==='hammer'&&Math.abs(me.x)>3.3&&W.ice>0)send('fix',{i:'ice'});
-  else if(p&&t&&p[1].want===t){send('serve',{i:p[0],f:k,t});me.inv.splice(slot,1)}
-  else if(p)send('belt',{i:p[0]});
-  else if(Math.abs(me.z)<1.5&&Math.abs(me.x)>2)send('door',{i:me.x>0?'dR':'dL'})}};
-rd.domElement.onpointerdown=()=>started&&!me.dead&&toss();
-function move(dt){
- if(me.dead){if(W.phase==='ground'&&W.level>me.dead)Object.assign(me,{dead:0,x:0,y:0,z:5});return}
- const sit=W.pilot===uid,ax=(keys.KeyD?1:0)-(keys.KeyA?1:0),az=(keys.KeyS?1:0)-(keys.KeyW?1:0);
- me.ix=sit?ax:0;me.iz=sit?az:0;
- if(sit){Object.assign(me,{x:0,y:0,z:-11.8,a:0});return}
- const sp=me.drag?2.5:5;let nx=me.x+ax*sp*dt,nz=me.z+az*sp*dt;
- if(W.phase==='fly'){if(Math.abs(W.roll)>15)nx+=W.roll*.05*dt;for(const e of Object.values(W.e))if(e.t==='banana'&&!e.by&&Math.hypot(e.x-me.x,e.z-me.z)<.4&&me.y===0){vy=4;nz+=rr(-1,1)}}
- const door=(me.x>0?W.dR:W.dL)&&Math.abs(nz)<1.2;
- if(Math.abs(me.x)<=3&&Math.abs(nx)>2.8&&Math.abs(nz)<14&&!door)nx=me.x;
- if(W.phase==='ground')nx=T.MathUtils.clamp(nx,-7,7),nz=T.MathUtils.clamp(nz,-13,29),(nz>14||Math.abs(me.x)>3)&&(nz=Math.max(nz,14.1));
- else nz=Math.max(nz,-13);
- me.x=nx;me.z=nz;if(ax||az)me.a=Math.atan2(-ax,-az);
- const floor=(Math.abs(me.x)<3.2&&Math.abs(me.z)<14)||(Math.abs(me.x)<14&&Math.abs(me.z)<2.5)||W.phase==='ground';
- vy-=18*dt;me.y+=vy*dt;
- if(floor&&me.y<=0&&me.y>-.6){me.y=0;vy=0;if(keys.Space)vy=6}
- if(me.y<-12){me.dead=W.level;me.inv.forEach(k=>drop(k));me.inv=[];if(me.drag)drop(me.drag);me.drag=null}}
+async function joinRoom(roomId) {
+  try {
+    await runTransaction(db, async (tx) => {
+      const rRef = doc(db, 'rooms', roomId);
+      const rSnap = await tx.get(rRef);
+      if (!rSnap.exists()) throw new Error('部屋が存在しません。');
+      const r = rSnap.data();
+      if (r.status !== 'waiting') throw new Error('すでにゲームが開始されています。');
+      if (r.playerCount >= r.maxPlayers) throw new Error('満員です。');
+      const pRef = doc(db, 'rooms', roomId, 'players', currentUser.uid);
+      const pSnap = await tx.get(pRef);
+      if (!pSnap.exists()) {
+        tx.update(rRef, { playerCount: r.playerCount + 1 });
+        tx.set(pRef, {
+          uid: currentUser.uid,
+          displayName: myProfile.displayName,
+          colorIndex: r.playerCount % PLAYER_COLORS.length,
+          ready: false,
+          alive: true,
+          isPilot: false,
+          x: 0, y: 1.5, z: 2, yaw: 0,
+          updatedAt: serverTimestamp()
+        });
+      }
+    });
+    enterRoom(roomId);
+  } catch (e) {
+    $('lobby-error').textContent = e.message;
+  }
+}
 
-let last=performance.now(),hostT=0,netT=0;
-rd.setAnimationLoop(now=>{const dt=Math.min((now-last)/1000,.05);last=now;
- if(!started){rd.render(sc,cam);return}
- move(dt);room.players[uid]=me;
- if((netT+=dt)>.1){netT=0;me.on=true;update(R(`rooms/${code}/players/${uid}`),me)}
- if(isHost()&&(hostT+=dt)>.12){sim(hostT);hostT=0}
- const P=room.players,fly=W.phase==='fly',walk=Math.sin(now/90);
- plane.rotation.set(T.MathUtils.degToRad(-W.pitch),0,T.MathUtils.degToRad(-W.roll));
- apron.visible=!fly;ice.forEach(m=>m.visible=W.ice>0);doors[0].visible=!W.dL;doors[1].visible=!W.dR;
- const land=LANDS[(W.level-1)%5];ground.material.color.set(land[1]);sc.background.set(W.storm?'#3b4256':'#8fd0f4');sc.fog.color.copy(sc.background);
- scenery.forEach((m,i)=>{m.visible=(W.level-1)%5!==2;m.material.color.set(land[1]).multiplyScalar(.75);if(fly&&(m.position.z+=40*dt)>150)m.position.z=-250});
- for(const[k,p]of Object.entries(P)){const g=sync(tags,k,()=>{const g=person(COL[p.c],'#f4f4f4',{},true);const l=label(p.name,COL[p.c]);l.position.y=2.4;g.add(l);return g});
-  g.visible=!p.dead&&p.on!==false;const moved=Math.hypot(p.x-g.position.x,p.z-g.position.z)>.03;
-  g.position.lerp(new T.Vector3(p.x,p.y,p.z),k===uid?1:.25);g.rotation.y=p.a;g.rotation.z=moved?walk*.14:0;
-  g.limbs.forEach((l,i)=>l.rotation.x=moved?walk*(i%3?-1:1):0)}
- for(const k in objs)if(k.length===6&&!W.e[k]){plane.remove(objs[k]);delete objs[k]}
- for(const[k,e]of Object.entries(W.e)){const g=sync(objs,k,()=>thing(e)),p=P[e.by],big=e.t==='p'||e.t==='bag';
-  g.visible=!p||big||(e.by===uid?me.inv[slot]===k:p.inv?.[0]===k);
-  if(p)g.position.set(p.x-Math.sin(p.a)*(big?-.9:.55),p.y+(big?0:.8),p.z-Math.cos(p.a)*(big?-.9:.55));else g.position.set(e.x,e.y+(e.belt?.15:0),e.z);
-  g.rotation.z=e.ko||(p&&e.t==='p')?1.45:0;
-  if(e.t==='p'){const w=e.want?NAMES[e.want]+'ください':e.ko?'気絶':e.arm?'⚠ 武器':e.belt?'':'ベルト未着用';
-   if(g.w!==w){g.w=w;g.remove(g.tag);if(w){g.tag=label(w,'#fff');g.tag.position.y=2.3;g.add(g.tag)}}}}
- const H=W.h;for(const k in H){const f=sync(objs['h'+k]?objs:objs,'h'+k,()=>{const g=new T.Group();box(.9,.05,.9,'#111',0,.03,0,g);mesh(new T.ConeGeometry(.35,1,8),'#ff6a00',0,.5,0,g).material.emissive.set('#f40');return g});f.position.set(H[k].x,0,H[k].z);f.scale.y=1+Math.random()*.3}
- for(const k in objs)if(k[0]==='h'&&k.length===7&&!H[k.slice(1)]){plane.remove(objs[k]);delete objs[k]}else if(k.length===7)objs[k].visible=true;
- cam.position.lerp(new T.Vector3(me.x*.6,8,me.z+9),.1);cam.lookAt(me.x*.6,0,me.z-1);
- $('hud').textContent=`第${W.level}便 ${land[0]}上空  ${fly?Math.floor(W.prog)+'%':'空港'}\n機体 ${Math.max(0,W.hp|0)}  得点 ${W.score}\n傾き ${W.roll|0}°  機首 ${W.pitch|0}°${W.pilot===uid?'  【操縦中】':''}\n${W.ice>0?'翼の氷 '+W.ice+'\n':''}${W.msg}${me.dead?'\n落下した…次の空港で復活':''}`;
- $('inv').textContent=[0,1,2,3,4].map(i=>`${i===slot?'▶':''}${i+1}:${NAMES[W.e[me.inv[i]]?.t]||'―'}`).join('  ');
- if(W.phase==='over'&&$('ui').hidden)show(`<h2>ゲーム終了</h2><p>第${W.level}便 / 得点 ${W.score}</p><button id="x">ロビーへ</button>`,{x:async()=>{await remove(R(`users/${uid}/room`));location.reload()}});
- rd.render(sc,cam)});
-</script></html>
+function enterRoom(roomId) {
+  currentRoomId = roomId;
+  localStorage.setItem('sky_chaos_room_id', roomId);
+  if (roomUnsub) roomUnsub();
+  if (playersUnsub) playersUnsub();
+
+  roomUnsub = onSnapshot(doc(db, 'rooms', roomId), (snap) => {
+    if (!snap.exists()) {
+      leaveRoomLocal();
+      return;
+    }
+    currentRoomData = snap.data();
+    updateWaitingOrGame();
+  });
+
+  playersUnsub = onSnapshot(collection(db, 'rooms', roomId, 'players'), (snap) => {
+    roomPlayers = {};
+    snap.forEach(d => { roomPlayers[d.id] = d.data(); });
+    updateWaitingOrGame();
+    syncRemotePlayers();
+  });
+}
+
+function updateWaitingOrGame() {
+  if (!currentRoomData) return;
+  const pList = Object.values(roomPlayers);
+  if (currentRoomData.status === 'waiting') {
+    isGameRunning = false;
+    showScreen('waiting');
+    $('waiting-room-title').textContent = `${currentRoomData.hostName} の部屋`;
+    $('waiting-count').textContent = `${pList.length} / ${currentRoomData.maxPlayers}`;
+    const full = pList.length >= currentRoomData.maxPlayers;
+    const me = roomPlayers[currentUser.uid];
+    $('btn-ready').disabled = !full;
+    $('btn-ready').textContent = me?.ready ? '準備完了（キャンセル）' : 'プレイ（準備完了）';
+    $('waiting-status').textContent = full
+      ? (pList.every(p => p.ready) ? '全員準備完了！出発します...' : '全員が「プレイ」を押すと出発します！')
+      : `あと ${currentRoomData.maxPlayers - pList.length} 人揃うまで待機中...`;
+
+    const chips = $('waiting-players');
+    chips.innerHTML = '';
+    pList.forEach(p => {
+      const c = document.createElement('div');
+      c.className = 'chip';
+      const hex = '#' + PLAYER_COLORS[(p.colorIndex || 0) % PLAYER_COLORS.length].toString(16).padStart(6, '0');
+      c.innerHTML = `<span class="dot" style="background:${hex}"></span>${p.displayName} ${p.ready ? '✅' : '⏳'}`;
+      chips.appendChild(c);
+    });
+
+    if (full && pList.every(p => p.ready) && currentRoomData.hostUid === currentUser.uid) {
+      updateDoc(doc(db, 'rooms', currentRoomId), { status: 'playing' });
+    }
+  } else if (currentRoomData.status === 'playing') {
+    if (!isGameRunning) {
+      isGameRunning = true;
+      showScreen('hud');
+      startGameEngine();
+    }
+    applyRoomStateToGame();
+  } else if (currentRoomData.status === 'ended') {
+    isGameRunning = false;
+    document.exitPointerLock?.();
+    $('gameover-airports').textContent = currentRoomData.airportIndex || 1;
+    showScreen('gameover');
+  }
+}
+
+$('btn-ready').onclick = async () => {
+  const me = roomPlayers[currentUser.uid];
+  if (!me || !currentRoomId) return;
+  await updateDoc(doc(db, 'rooms', currentRoomId, 'players', currentUser.uid), { ready: !me.ready });
+};
+
+$('btn-leave-room').onclick = async () => {
+  if (!currentRoomId) return;
+  try {
+    await deleteDoc(doc(db, 'rooms', currentRoomId, 'players', currentUser.uid));
+    const rRef = doc(db, 'rooms', currentRoomId);
+    const rSnap = await getDoc(rRef);
+    if (rSnap.exists()) {
+      const nextCount = Math.max(0, (rSnap.data().playerCount || 1) - 1);
+      if (nextCount === 0) await deleteDoc(rRef);
+      else await updateDoc(rRef, { playerCount: nextCount });
+    }
+  } catch (e) {}
+  leaveRoomLocal();
+};
+
+$('btn-back-lobby').onclick = () => leaveRoomLocal();
+
+function leaveRoomLocal() {
+  if (roomUnsub) roomUnsub();
+  if (playersUnsub) playersUnsub();
+  currentRoomId = null;
+  currentRoomData = null;
+  roomPlayers = {};
+  isGameRunning = false;
+  localStorage.removeItem('sky_chaos_room_id');
+  showScreen('lobby');
+  loadRooms();
+}
+
+/* =====================================================================
+   5. Three.js 3D ワールド・キャラクター・飛行機
+===================================================================== */
+const renderer = new THREE.WebGLRenderer({ canvas: $('game-canvas'), antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BIOMES[0].sky);
+scene.fog = new THREE.FogExp2(BIOMES[0].fog, 0.008);
+
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 400);
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x446688, 1.0));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+dirLight.position.set(18, 30, 12);
+scene.add(dirLight);
+
+const groundMat = new THREE.MeshStandardMaterial({ color: BIOMES[0].ground, roughness: 0.9 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -28;
+scene.add(ground);
+
+const clouds = [];
+const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+for (let i = 0; i < 24; i++) {
+  const cg = new THREE.Group();
+  for (let j = 0; j < 3; j++) {
+    const sph = new THREE.Mesh(new THREE.SphereGeometry(2 + Math.random() * 2.5, 8, 8), cloudMat);
+    sph.position.set((j - 1) * 2.4, Math.random() * 1.2, Math.random() * 1.5);
+    cg.add(sph);
+  }
+  cg.position.set((Math.random() - 0.5) * 140, -14 + Math.random() * 26, (Math.random() - 0.5) * 200);
+  scene.add(cg);
+  clouds.push(cg);
+}
+
+const planeGroup = new THREE.Group();
+scene.add(planeGroup);
+
+function buildAirplane() {
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x264b8a, roughness: 0.7 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xe9ecef, roughness: 0.5 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x3a506b, roughness: 0.6 });
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xdee2e6, metalness: 0.25, roughness: 0.4 });
+
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.4, 24), floorMat);
+  floor.position.set(0, -0.2, 0);
+  planeGroup.add(floor);
+
+  [-3.1, 3.1].forEach(x => {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.4, 24), wallMat);
+    wall.position.set(x, 1.7, 0);
+    planeGroup.add(wall);
+    for (let z = -8; z <= 8; z += 4) {
+      const win = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 1.2, 2.0),
+        new THREE.MeshStandardMaterial({ color: 0xa8dadc, emissive: 0x4cc9f0, emissiveIntensity: 0.25, transparent: true, opacity: 0.75 })
+      );
+      win.position.set(x, 2.0, z);
+      planeGroup.add(win);
+    }
+  });
+
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.35, 24), wallMat);
+  roof.position.set(0, 3.55, 0);
+  planeGroup.add(roof);
+
+  const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.2, 1.5), trimMat);
+  consoleBox.position.set(0, 0.6, -11.0);
+  planeGroup.add(consoleBox);
+
+  const leftWing = new THREE.Mesh(new THREE.BoxGeometry(10, 0.25, 4.2), wingMat);
+  leftWing.position.set(-8.2, 0.0, 0);
+  const rightWing = new THREE.Mesh(new THREE.BoxGeometry(10, 0.25, 4.2), wingMat);
+  rightWing.position.set(8.2, 0.0, 0);
+  planeGroup.add(leftWing, rightWing);
+
+  const seatMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.6 });
+  for (let row = 0; row < 4; row++) {
+    const z = -6 + row * 3.8;
+    [-1.95, 1.95].forEach(x => {
+      const seat = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.45, 1.1), seatMat);
+      base.position.y = 0.22;
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 0.25), seatMat);
+      back.position.set(0, 0.85, 0.45);
+      seat.add(base, back);
+      seat.position.set(x, 0, z);
+      planeGroup.add(seat);
+    });
+  }
+}
+buildAirplane();
+
+const rearDoor = new THREE.Mesh(
+  new THREE.BoxGeometry(6.0, 3.2, 0.3),
+  new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.5 })
+);
+rearDoor.position.set(0, 1.6, 12);
+planeGroup.add(rearDoor);
+
+function createNameTag(text, colorHex = '#ffffff') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.beginPath(); ctx.roundRect(12, 10, 232, 44, 16); ctx.fill();
+  ctx.font = 'bold 28px "Zen Maru Gothic", sans-serif';
+  ctx.fillStyle = colorHex;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 33);
+  const tex = new THREE.CanvasTexture(canvas);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  spr.scale.set(1.8, 0.45, 1);
+  return spr;
+}
+
+function createPlayerCharacter(colorHex, name) {
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.6 });
+  const hatMat = new THREE.MeshStandardMaterial({ color: 0x1d2d44, roughness: 0.5 });
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.72, 8, 12), bodyMat);
+  torso.position.y = 0.78;
+  const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.41, 0.58, 12), shirtMat);
+  shirt.position.y = 0.66;
+  g.add(torso, shirt);
+
+  const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+  [-0.17, 0.17].forEach(ex => {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), eyeWhite);
+    e.position.set(ex, 1.18, -0.32);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), pupilMat);
+    p.position.set(ex, 1.18, -0.45);
+    g.add(e, p);
+  });
+
+  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.24, 12), hatMat);
+  hat.position.set(0, 1.44, 0);
+  g.add(hat);
+
+  if (name) {
+    const tag = createNameTag(name);
+    tag.position.y = 2.05;
+    g.add(tag);
+  }
+  return g;
+}
+
+const passengers = [];
+function createPassenger(x, z, index) {
+  const g = new THREE.Group();
+  const skin = PASSENGER_SKINS[Math.floor(Math.random() * PASSENGER_SKINS.length)];
+  const hair = PASSENGER_HAIR[Math.floor(Math.random() * PASSENGER_HAIR.length)];
+  const cloth = PASSENGER_CLOTHES[Math.floor(Math.random() * PASSENGER_CLOTHES.length)];
+  const isDangerous = Math.random() < 0.22;
+
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.65, 8, 12), new THREE.MeshStandardMaterial({ color: cloth }));
+  body.position.y = 0.65;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), new THREE.MeshStandardMaterial({ color: skin }));
+  head.position.y = 1.18;
+  g.add(body, head);
+
+  const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xffffff });
+  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x000000 });
+  [-0.14, 0.14].forEach(ex => {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), eyeWhite);
+    e.position.set(ex, 1.24, -0.27);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), pupilMat);
+    p.position.set(ex, 1.24, -0.39);
+    g.add(e, p);
+  });
+
+  const hairMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.36, 10, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
+    new THREE.MeshStandardMaterial({ color: hair })
+  );
+  hairMesh.position.y = 1.38;
+  g.add(hairMesh);
+
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.1, 0.76), new THREE.MeshStandardMaterial({ color: 0xffd166 }));
+  belt.position.y = 0.52;
+  belt.visible = false;
+  g.add(belt);
+
+  if (isDangerous) {
+    const gun = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.42), new THREE.MeshStandardMaterial({ color: 0x222222 }));
+    gun.position.set(0.38, 0.72, -0.3);
+    g.add(gun);
+  }
+
+  g.position.set(x, 0.15, z);
+  planeGroup.add(g);
+  passengers.push({
+    id: index, mesh: g, beltMesh: belt, belted: false,
+    dangerous: isDangerous, stunnedUntil: 0
+  });
+}
+
+const worldItems = [];
+function spawnItem(type, x, y, z) {
+  const def = ITEM_DEFS[type];
+  const geo = def.heavy ? new THREE.BoxGeometry(0.75, 0.55, 0.45) : new THREE.BoxGeometry(0.38, 0.38, 0.38);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.4 }));
+  mesh.position.set(x, y, z);
+  planeGroup.add(mesh);
+  worldItems.push({ type, mesh, vel: new THREE.Vector3(), heavy: def.heavy, picked: false });
+}
+
+const holeMeshes = [];
+const iceMeshes = [];
+function spawnHole() {
+  const m = new THREE.Mesh(
+    new THREE.CircleGeometry(0.65, 12),
+    new THREE.MeshBasicMaterial({ color: 0x111111, side: THREE.DoubleSide })
+  );
+  m.position.set((Math.random() - 0.5) * 3.8, 0.02, (Math.random() - 0.5) * 14);
+  m.rotation.x = -Math.PI / 2;
+  planeGroup.add(m);
+  holeMeshes.push(m);
+}
+function spawnIce() {
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const m = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.65, 0),
+    new THREE.MeshStandardMaterial({ color: 0xa8dadc, emissive: 0x4cc9f0, emissiveIntensity: 0.3, transparent: true, opacity: 0.85 })
+  );
+  m.position.set(side * (6 + Math.random() * 5), 0.55, (Math.random() - 0.5) * 2.4);
+  planeGroup.add(m);
+  iceMeshes.push(m);
+}
+
+/* =====================================================================
+   6. 操作・インベントリ・同期・ゲームループ
+===================================================================== */
+const localPlayer = {
+  pos: new THREE.Vector3(0, 1.5, 4),
+  vel: new THREE.Vector3(),
+  yaw: 0, pitch: 0,
+  onGround: true,
+  isPilot: false,
+  alive: true,
+  inventory: ['hammer', 'coffee', 'meat', null, null],
+  activeSlot: 0,
+  carryingPassenger: null
+};
+
+const keys = {};
+document.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (!isGameRunning) return;
+  if (['Digit1','Digit2','Digit3','Digit4','Digit5'].includes(e.code)) {
+    localPlayer.activeSlot = parseInt(e.code.replace('Digit',''), 10) - 1;
+    renderInventory();
+  }
+  if (e.code === 'KeyE') handleInteract();
+  if (e.code === 'KeyQ') handleUseOrThrow();
+});
+document.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+renderer.domElement.addEventListener('click', () => {
+  if (isGameRunning && document.pointerLockElement !== renderer.domElement) {
+    renderer.domElement.requestPointerLock?.();
+  } else if (isGameRunning) {
+    handleUseOrThrow();
+  }
+});
+document.addEventListener('mousemove', (e) => {
+  if (!isGameRunning || document.pointerLockElement !== renderer.domElement) return;
+  localPlayer.yaw -= e.movementX * 0.0024;
+  localPlayer.pitch = Math.max(-1.2, Math.min(1.2, localPlayer.pitch - e.movementY * 0.0024));
+});
+
+function renderInventory() {
+  const bar = $('inventory-bar');
+  bar.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const t = localPlayer.inventory[i];
+    const def = t ? ITEM_DEFS[t] : null;
+    const div = document.createElement('div');
+    div.className = 'slot' + (i === localPlayer.activeSlot ? ' active' : '');
+    div.innerHTML = `<span class="key">${i+1}</span><span class="icon">${def ? def.icon : ''}</span><span>${def ? def.name : '空き'}</span>`;
+    bar.appendChild(div);
+  }
+}
+
+function handleInteract() {
+  if (localPlayer.carryingPassenger) {
+    localPlayer.carryingPassenger = null;
+    return;
+  }
+  if (localPlayer.pos.z < -9 && Math.abs(localPlayer.pos.x) < 1.5) {
+    localPlayer.isPilot = !localPlayer.isPilot;
+    $('hud-role').textContent = localPlayer.isPilot ? 'パイロット' : '乗務員';
+    return;
+  }
+  if (localPlayer.pos.z > 10 && currentRoomId) {
+    updateDoc(doc(db, 'rooms', currentRoomId), { doorOpen: !currentRoomData?.doorOpen });
+    return;
+  }
+  for (let i = 0; i < worldItems.length; i++) {
+    const it = worldItems[i];
+    if (!it.picked && it.mesh.position.distanceTo(localPlayer.pos) < 2.2) {
+      const empty = localPlayer.inventory.indexOf(null);
+      if (empty !== -1) {
+        it.picked = true;
+        it.mesh.visible = false;
+        localPlayer.inventory[empty] = it.type;
+        renderInventory();
+        return;
+      }
+    }
+  }
+  for (const p of passengers) {
+    if (p.mesh.position.distanceTo(localPlayer.pos) < 2.2) {
+      if (!p.belted) {
+        p.belted = true;
+        p.beltMesh.visible = true;
+        showBanner('乗客のシートベルトを閉めました！');
+      } else {
+        localPlayer.carryingPassenger = p;
+      }
+      return;
+    }
+  }
+}
+
+function handleUseOrThrow() {
+  const itemType = localPlayer.inventory[localPlayer.activeSlot];
+  if (!itemType) return;
+
+  if (itemType === 'hammer') {
+    for (let i = holeMeshes.length - 1; i >= 0; i--) {
+      if (holeMeshes[i].position.distanceTo(localPlayer.pos) < 3.0) {
+        planeGroup.remove(holeMeshes[i]);
+        holeMeshes.splice(i, 1);
+        updateDoc(doc(db, 'rooms', currentRoomId), { holes: holeMeshes.length });
+        showBanner('🔨 穴を修理した！');
+        return;
+      }
+    }
+    for (let i = iceMeshes.length - 1; i >= 0; i--) {
+      if (iceMeshes[i].position.distanceTo(localPlayer.pos) < 3.2) {
+        planeGroup.remove(iceMeshes[i]);
+        iceMeshes.splice(i, 1);
+        updateDoc(doc(db, 'rooms', currentRoomId), { ice: iceMeshes.length });
+        showBanner('❄ 翼の氷を叩き落とした！');
+        return;
+      }
+    }
+    return;
+  }
+
+  const forward = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0.15, -Math.cos(localPlayer.yaw)).normalize();
+  const spawnPos = localPlayer.pos.clone().addScaledVector(forward, 1.0);
+  spawnItem(itemType, spawnPos.x, spawnPos.y, spawnPos.z);
+  const thrown = worldItems[worldItems.length - 1];
+  thrown.vel.copy(forward).multiplyScalar(11);
+  localPlayer.inventory[localPlayer.activeSlot] = null;
+  renderInventory();
+
+  for (const p of passengers) {
+    if (p.dangerous && p.mesh.position.distanceTo(spawnPos) < 2.8) {
+      p.stunnedUntil = Date.now() + 60000;
+      p.mesh.rotation.z = Math.PI / 2;
+      showBanner('💫 危険な乗客を1分間気絶させた！');
+    }
+  }
+}
+
+let bannerTimer = null;
+function showBanner(msg) {
+  const b = $('event-banner');
+  b.textContent = msg;
+  b.classList.remove('hidden');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => b.classList.add('hidden'), 3200);
+}
+
+const remoteMeshes = {};
+function syncRemotePlayers() {
+  if (!isGameRunning) return;
+  for (const [uid, p] of Object.entries(roomPlayers)) {
+    if (uid === currentUser.uid) continue;
+    if (!remoteMeshes[uid]) {
+      const m = createPlayerCharacter(PLAYER_COLORS[(p.colorIndex || 0) % PLAYER_COLORS.length], p.displayName);
+      planeGroup.add(m);
+      remoteMeshes[uid] = m;
+    }
+    const mesh = remoteMeshes[uid];
+    mesh.visible = p.alive !== false;
+    mesh.position.lerp(new THREE.Vector3(p.x || 0, (p.y || 1.5) - 1.5, p.z || 0), 0.35);
+    mesh.rotation.y = p.yaw || 0;
+  }
+  for (const uid of Object.keys(remoteMeshes)) {
+    if (!roomPlayers[uid]) {
+      planeGroup.remove(remoteMeshes[uid]);
+      delete remoteMeshes[uid];
+    }
+  }
+}
+
+function applyRoomStateToGame() {
+  if (!currentRoomData) return;
+  const biome = BIOMES[(currentRoomData.biomeIndex || 0) % BIOMES.length];
+  scene.background.setHex(biome.sky);
+  scene.fog.color.setHex(biome.fog);
+  groundMat.color.setHex(biome.ground);
+  $('hud-biome').textContent = biome.name;
+  $('hud-airport').textContent = currentRoomData.airportIndex || 1;
+  $('hud-distance').textContent = Math.floor(currentRoomData.distance || 0);
+  $('hud-target').textContent = currentRoomData.targetDistance || 500;
+  $('hud-tilt').textContent = `${Math.round(((currentRoomData.planeTilt || 0) * 180) / Math.PI)}°`;
+  $('hud-holes').textContent = currentRoomData.holes || 0;
+  $('hud-ice').textContent = currentRoomData.ice || 0;
+  $('hud-door').textContent = currentRoomData.doorOpen ? '開' : '閉';
+  rearDoor.position.y = currentRoomData.doorOpen ? 4.8 : 1.6;
+  planeGroup.rotation.z = currentRoomData.planeTilt || 0;
+
+  const pList = Object.values(roomPlayers);
+  const aliveCount = pList.filter(p => p.alive !== false).length;
+  $('hud-alive').textContent = `${aliveCount}/${pList.length}`;
+}
+
+let initializedObjects = false;
+function startGameEngine() {
+  if (!initializedObjects) {
+    initializedObjects = true;
+    for (let row = 0; row < 4; row++) {
+      const z = -6 + row * 3.8;
+      createPassenger(-1.95, z, row * 2);
+      createPassenger(1.95, z, row * 2 + 1);
+    }
+    ['hammer','beer','meat','coffee','suitcase','sunscreen','sunglasses','chocolate','banana','hat'].forEach((t, i) => {
+      spawnItem(t, (Math.random() - 0.5) * 3.5, 0.35, -7 + i * 1.4);
+    });
+    renderInventory();
+  }
+  animate();
+}
+
+const clock = new THREE.Clock();
+let eventCooldown = 14;
+
+function animate() {
+  if (!isGameRunning) return;
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  clouds.forEach(c => {
+    c.position.z += dt * 18;
+    if (c.position.z > 100) c.position.z = -100;
+  });
+
+  if (localPlayer.alive) {
+    if (localPlayer.isPilot) {
+      let tiltDelta = 0;
+      if (keys['KeyA']) tiltDelta -= 0.9 * dt;
+      if (keys['KeyD']) tiltDelta += 0.9 * dt;
+      if (currentRoomData && Math.abs(tiltDelta) > 0.0001) {
+        const nextTilt = Math.max(-0.55, Math.min(0.55, (currentRoomData.planeTilt || 0) + tiltDelta));
+        updateDoc(doc(db, 'rooms', currentRoomId), { planeTilt: nextTilt });
+      }
+    } else {
+      const moveSpeed = localPlayer.carryingPassenger ? 3.2 : 5.5;
+      const fwd = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
+      const right = new THREE.Vector3(Math.cos(localPlayer.yaw), 0, -Math.sin(localPlayer.yaw));
+      const dir = new THREE.Vector3();
+      if (keys['KeyW']) dir.add(fwd);
+      if (keys['KeyS']) dir.sub(fwd);
+      if (keys['KeyD']) dir.add(right);
+      if (keys['KeyA']) dir.sub(right);
+      if (dir.lengthSq() > 0) dir.normalize();
+
+      localPlayer.pos.addScaledVector(dir, moveSpeed * dt);
+      localPlayer.pos.x -= (currentRoomData?.planeTilt || 0) * 3.8 * dt;
+
+      if (keys['Space'] && localPlayer.onGround) {
+        localPlayer.vel.y = 6.2;
+        localPlayer.onGround = false;
+      }
+      localPlayer.vel.y -= 16 * dt;
+      localPlayer.pos.y += localPlayer.vel.y * dt;
+
+      const onWing = Math.abs(localPlayer.pos.z) < 2.2 && Math.abs(localPlayer.pos.x) < 13.0;
+      const inCabin = Math.abs(localPlayer.pos.x) < 3.0 && localPlayer.pos.z > -11.5 && localPlayer.pos.z < 12.0;
+      if ((inCabin || onWing) && localPlayer.pos.y <= 1.5 && localPlayer.vel.y <= 0) {
+        localPlayer.pos.y = 1.5;
+        localPlayer.vel.y = 0;
+        localPlayer.onGround = true;
+      } else if (!inCabin && !onWing) {
+        localPlayer.onGround = false;
+      }
+
+      if (localPlayer.pos.y < -8) {
+        localPlayer.alive = false;
+        showBanner('💀 飛行機から落ちた！次の空港で復活します');
+        updateDoc(doc(db, 'rooms', currentRoomId, 'players', currentUser.uid), { alive: false });
+        const allDead = Object.values(roomPlayers).every(p => p.uid === currentUser.uid ? true : p.alive === false);
+        if (allDead) updateDoc(doc(db, 'rooms', currentRoomId), { status: 'ended' });
+      }
+    }
+
+    if (localPlayer.carryingPassenger) {
+      localPlayer.carryingPassenger.mesh.position.set(localPlayer.pos.x, 0.35, localPlayer.pos.z - 1.1);
+    }
+  }
+
+  const now = Date.now();
+  passengers.forEach(p => {
+    if (p.stunnedUntil > 0 && now > p.stunnedUntil) {
+      p.stunnedUntil = 0;
+      p.mesh.rotation.z = 0;
+    }
+  });
+
+  worldItems.forEach(it => {
+    if (it.picked) return;
+    if (it.vel.lengthSq() > 0.01) {
+      it.vel.y -= 15 * dt;
+      it.mesh.position.addScaledVector(it.vel, dt);
+      if (it.mesh.position.y < 0.22) {
+        it.mesh.position.y = 0.22;
+        it.vel.multiplyScalar(0.5);
+        it.vel.y = 0;
+      }
+    }
+  });
+
+  if (currentRoomData && currentRoomData.hostUid === currentUser.uid) {
+    eventCooldown -= dt;
+    if (eventCooldown <= 0) {
+      eventCooldown = Math.max(7, 16 - (currentRoomData.airportIndex || 1));
+      if (Math.random() < 0.5) {
+        spawnHole();
+        showBanner('⚡ 嵐圏の雷で機体に穴が空いた！ハンマーで叩いて直せ！');
+        updateDoc(doc(db, 'rooms', currentRoomId), { holes: holeMeshes.length });
+      } else {
+        spawnIce();
+        showBanner('❄ 翼が凍った！外に出て氷をハンマーで叩き落とせ！');
+        updateDoc(doc(db, 'rooms', currentRoomId), { ice: iceMeshes.length });
+      }
+    }
+
+    if (performance.now() - lastSyncTime > 500) {
+      const nextDist = (currentRoomData.distance || 0) + 12;
+      if (nextDist >= (currentRoomData.targetDistance || 500)) {
+        const nextAirport = (currentRoomData.airportIndex || 1) + 1;
+        updateDoc(doc(db, 'rooms', currentRoomId), {
+          airportIndex: nextAirport,
+          biomeIndex: (nextAirport - 1) % BIOMES.length,
+          distance: 0,
+          targetDistance: 500 + nextAirport * 150
+        });
+        showBanner(`🛬 空港 #${nextAirport} に到着！脱落した仲間が復活しました`);
+        Object.keys(roomPlayers).forEach(uid => {
+          updateDoc(doc(db, 'rooms', currentRoomId, 'players', uid), { alive: true });
+        });
+        localPlayer.alive = true;
+        localPlayer.pos.set(0, 1.5, 4);
+      } else {
+        updateDoc(doc(db, 'rooms', currentRoomId), { distance: nextDist });
+      }
+    }
+  }
+
+  if (performance.now() - lastSyncTime > 150 && currentRoomId) {
+    lastSyncTime = performance.now();
+    updateDoc(doc(db, 'rooms', currentRoomId, 'players', currentUser.uid), {
+      x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z,
+      yaw: localPlayer.yaw, isPilot: localPlayer.isPilot, alive: localPlayer.alive
+    }).catch(() => {});
+  }
+
+  const localCam = localPlayer.pos.clone();
+  localCam.applyEuler(planeGroup.rotation);
+  camera.position.copy(localCam);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = localPlayer.yaw;
+  camera.rotation.x = localPlayer.pitch;
+  camera.rotation.z = planeGroup.rotation.z * 0.5;
+
+  renderer.render(scene, camera);
+}
+</script>
+</body>
+</html>
